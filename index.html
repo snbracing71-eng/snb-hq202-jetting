@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.26" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.27" />
 </head>
 <body>
   <!-- Sticky Pit-Lane Header -->
@@ -316,8 +316,8 @@
         <div class="baseline-grid">
           <div class="telem-cell">
             <span class="telem-label">Main Jet (mm)</span>
-            <span class="telem-val" id="baseJetLabel">1.88 mm</span>
-            <span class="telem-sub" id="baseJetSub">2.776 mm&sup2;</span>
+            <span class="telem-val" id="baseJetLabel">1.85 mm</span>
+            <span class="telem-sub" id="baseJetSub">2.688 mm&sup2; &bull; Tactix Box</span>
           </div>
           <div class="telem-cell">
             <span class="telem-label">Baseline RAD</span>
@@ -337,8 +337,8 @@
           </div>
           <div class="telem-cell">
             <span class="telem-label">Total Timing</span>
-            <span class="telem-val" id="baseTimingLabel">33.0&deg; BTDC</span>
-            <span class="telem-sub">32&ndash;34&deg; Window</span>
+            <span class="telem-val" id="baseTimingLabel">34.0&deg; BTDC (15.0&deg; Static)</span>
+            <span class="telem-sub">34.0&deg; All-In &bull; 15.0&deg; Static</span>
           </div>
           <div class="telem-cell">
             <span class="telem-label">Fuel Pressure</span>
@@ -443,7 +443,7 @@
               type="text"
               id="inputPreRaceNotes"
               class="text-input"
-              placeholder="e.g. Fitted 1.88 mm jet + #5-DME emulsion, +0.5 psi cold FR"
+              placeholder="e.g. Fitted 1.85 mm jet + #5-DME emulsion, +0.5 psi cold FR"
               autocomplete="off"
             />
           </div>
@@ -581,12 +581,12 @@
             <div class="field-group" style="margin-bottom: 0;">
               <div class="field-label-row">
                 <label class="field-label" for="inputTotalTiming">Total Timing (WOT)</label>
-                <span class="field-hint amber">32&ndash;34&deg; Safe</span>
+                <span class="field-hint amber">15.0&deg; Static &bull; 34.0&deg; All-In</span>
               </div>
               <div class="num-stepper">
                 <button type="button" class="stepper-btn" data-stepper-target="inputTotalTiming" data-step="-0.5" aria-label="Decrease Total Timing">&minus;</button>
                 <div class="num-input-wrap">
-                  <input type="number" id="inputTotalTiming" class="num-input" value="33.0" min="24.0" max="40.0" step="0.5" inputmode="decimal" />
+                  <input type="number" id="inputTotalTiming" class="num-input" value="34.0" min="24.0" max="40.0" step="0.5" inputmode="decimal" />
                   <span class="num-unit-badge">&deg;</span>
                 </div>
                 <button type="button" class="stepper-btn" data-stepper-target="inputTotalTiming" data-step="0.5" aria-label="Increase Total Timing">+</button>
@@ -1047,7 +1047,7 @@
         <div class="scale-fact-banner" id="scaleFactSourceWrap">
           <div class="scale-fact-banner-text">
             <span class="scale-fact-eyebrow">LIVE WEEKEND SCALE FACT (EDITABLE ANYTIME)</span>
-            <span class="scale-fact-source" id="scaleFactSourceBadge">Anchored to Official Track Scale Check (1377.0 kg @ 27.0 L)</span>
+            <span class="scale-fact-source" id="scaleFactSourceBadge">Anchored to Sandown Round (5-6 Dec 2026) &mdash; Base (1376.0 kg @ 20.0 L)</span>
           </div>
           <button type="button" class="btn btn-amber-outline btn-xs" id="btnUpdateScaleFact">
             Update Scale Fact
@@ -1065,7 +1065,7 @@
               <div class="num-stepper">
                 <button type="button" class="stepper-btn" data-stepper-target="inputScaleCheckKg" data-step="-0.1" aria-label="Decrease Official Track Scale Weight">&minus;</button>
                 <div class="num-input-wrap">
-                  <input type="number" id="inputScaleCheckKg" class="num-input" value="1377.0" min="0.0" max="1650.0" step="0.1" placeholder="Not weighed" inputmode="decimal" />
+                  <input type="number" id="inputScaleCheckKg" class="num-input" value="1376.0" min="0.0" max="1650.0" step="0.1" placeholder="Not weighed" inputmode="decimal" />
                   <span class="num-unit-badge">kg</span>
                 </div>
                 <button type="button" class="stepper-btn" data-stepper-target="inputScaleCheckKg" data-step="0.1" aria-label="Increase Official Track Scale Weight">+</button>
@@ -1075,12 +1075,12 @@
             <div class="field-group" style="margin-bottom: 0;">
               <div class="field-label-row">
                 <label class="field-label" for="inputScaleCheckFuelL">Fuel in Tank When Weighed (L)</label>
-                <span class="field-hint emerald" id="scaleFuelMassHint">20.0 kg @ SG</span>
+                <span class="field-hint emerald" id="scaleFuelMassHint">14.8 kg @ SG</span>
               </div>
               <div class="num-stepper">
                 <button type="button" class="stepper-btn" data-stepper-target="inputScaleCheckFuelL" data-step="-0.1" aria-label="Decrease Fuel Litres When Weighed">&minus;</button>
                 <div class="num-input-wrap">
-                  <input type="number" id="inputScaleCheckFuelL" class="num-input" value="27.0" min="0.0" max="74.0" step="0.1" inputmode="decimal" />
+                  <input type="number" id="inputScaleCheckFuelL" class="num-input" value="20.0" min="0.0" max="74.0" step="0.1" inputmode="decimal" />
                   <span class="num-unit-badge">L</span>
                 </div>
                 <button type="button" class="stepper-btn" data-stepper-target="inputScaleCheckFuelL" data-step="0.1" aria-label="Increase Fuel Litres When Weighed">+</button>
@@ -1092,13 +1092,13 @@
           <div class="form-grid-2" style="gap: 10px;">
             <div class="telem-cell">
               <span class="telem-label">Dry Car + Driver (Fact)</span>
-              <span class="telem-val" id="outDryCarDriverKg">1357.0 kg</span>
-              <span class="telem-sub" id="outDryCarDriverSub">1377.0 kg &minus; 20.0 kg fuel</span>
+              <span class="telem-val" id="outDryCarDriverKg">1361.2 kg</span>
+              <span class="telem-sub" id="outDryCarDriverSub">1376.0 kg &minus; 14.8 kg fuel</span>
             </div>
             <div class="telem-cell afr-verified-cell" id="cellPredPostRaceWeight">
               <span class="telem-label">Predicted Post-Race Weight</span>
-              <span class="telem-val txt-emerald" id="outPredPostRaceKg">1370.0 kg</span>
-              <span class="telem-sub txt-emerald" id="outPredPostRaceMargin">17.6 L end fuel &bull; +5.0 kg vs 1365.0 kg min</span>
+              <span class="telem-val txt-emerald" id="outPredPostRaceKg">1370.1 kg</span>
+              <span class="telem-sub txt-emerald" id="outPredPostRaceMargin">12.0 L end fuel &bull; +5.1 kg vs 1365.0 kg min</span>
             </div>
           </div>
         </div>
@@ -2281,11 +2281,11 @@
         >
           <div class="fleet-acc-left">
             <div class="fleet-acc-title">CORNER WEIGHTS</div>
-            <div class="fleet-acc-sub">Live Spacer Calculator &bull; Locked Calder 2024 Base &amp; Saved Scale Sessions</div>
+            <div class="fleet-acc-sub">Live Spacer Calculator &bull; Sandown Dec 2026 Active Base &amp; Locked Calder 2024 Base</div>
           </div>
           <div class="fleet-acc-right">
-            <span class="fleet-acc-status-pill emerald" id="cornerWtStatusBadge">1373.0 kg &bull; 50.54% RF+LR</span>
-            <span class="fleet-acc-count-pill" id="fleetCornerWtCountBadge">1 SESSION</span>
+            <span class="fleet-acc-status-pill emerald" id="cornerWtStatusBadge">1376 kg &bull; 49.56% RF+LR</span>
+            <span class="fleet-acc-count-pill" id="fleetCornerWtCountBadge">4 SESSIONS</span>
             <span class="fleet-acc-chevron" data-fleet-acc-chevron="corner_weights" aria-hidden="true">&#9654;</span>
           </div>
         </button>
@@ -2296,10 +2296,10 @@
             <div class="cw-active-session-banner" id="cwActiveSessionBanner" role="status" aria-live="polite">
               <div class="cw-active-session-head">
                 <span class="cw-active-session-eyebrow">ACTIVE SCALE BASELINE (NO-SPACERS REFERENCE)</span>
-                <span class="locked-badge mono" id="outCwActiveSessionTag">LOCKED BASE</span>
+                <span class="locked-badge mono emerald" id="outCwActiveSessionTag">ACTIVE BASELINE</span>
               </div>
               <div class="cw-active-session-text mono" id="outCwActiveSessionBanner">
-                SESSION: Calder 2024 (Locked Base) | Driver: 100.0 kg &bull; Fuel: 20.0 L &bull; Ballast: 8.8 kg (+55kg Lead Baby) &bull; TCM Wheels
+                SESSION: Sandown Round (5-6 Dec 2026) &mdash; Base | Driver: 95.0 kg &bull; Fuel: 20.0 L &bull; Ballast: 0.0 kg &bull; Magnesium Rims &bull; 40psi Buffed &bull; Sway Bar Connected &bull; 102mm Height &bull; +55kg Lead Baby
               </div>
             </div>
 
@@ -2307,7 +2307,7 @@
             <div class="cw-spacer-selector-bar" role="region" aria-label="Interactive Rear Spacer Live Calculator">
               <div class="cw-spacer-selector-head">
                 <span class="section-eyebrow" style="margin: 0;">LIVE REAR SPACER CALCULATOR (TAP RL / RR TO SHIFT 4-CORNER LOADS)</span>
-                <span class="field-hint emerald mono" id="outCwActiveSpacerSummary">RL 0mm / RR 20mm (&Delta; +9/&minus;9/&minus;9/+8 kg)</span>
+                <span class="field-hint emerald mono" id="outCwActiveSpacerSummary">RL 0mm / RR 20mm (&Delta; +7/&minus;7/&minus;7/+5 kg)</span>
               </div>
               <div class="form-grid-2 compact-pair-grid" style="margin-bottom: 0;">
                 <div class="field-group" style="margin-bottom: 0;">
@@ -2340,11 +2340,11 @@
             <div class="cw-axle-box cw-axle-box-front" id="cwAxleBoxFront">
               <div class="cw-axle-eyebrow">OVERALL FRONT</div>
               <div class="cw-axle-main-row">
-                <span class="cw-axle-kg mono" id="outCwFrontKg">734.0 kg</span>
+                <span class="cw-axle-kg mono" id="outCwFrontKg">746 kg</span>
                 <span class="cw-axle-dot">&bull;</span>
-                <span class="cw-axle-pct-pill mono" id="outCwFrontPct">53.5%</span>
+                <span class="cw-axle-pct-pill mono" id="outCwFrontPct">54.22%</span>
               </div>
-              <div class="cw-axle-sub mono" id="outCwStaticFrontDelta">+12 kg RF (373 vs 361 kg)</div>
+              <div class="cw-axle-sub mono" id="outCwStaticFrontDelta">+16 kg RF (381 vs 365 kg)</div>
             </div>
 
             <!-- FRONT CORNERS ROW (2-col Read-Only 3D Boxes): FL (LF) | FR (RF) -->
@@ -2352,19 +2352,19 @@
               <div class="cw-readonly-pad-box" id="cwPadBox_FL">
                 <div class="cw-pad-corner-head">
                   <span class="cw-pad-corner-title">FL (LF)</span>
-                  <span class="cw-pad-delta-pill plus mono" id="outCwCornerDelta_FL">+9 kg</span>
+                  <span class="cw-pad-delta-pill plus mono" id="outCwCornerDelta_FL">+7 kg</span>
                 </div>
-                <div class="cw-pad-kg-val mono" id="outCwCornerKg_FL">361.0 <span class="cw-pad-kg-unit">kg</span></div>
-                <div class="cw-pad-base-sub mono" id="outCwCornerBase_FL">No-Spacers Base: 352.0 kg</div>
+                <div class="cw-pad-kg-val mono" id="outCwCornerKg_FL">365 <span class="cw-pad-kg-unit">kg</span></div>
+                <div class="cw-pad-base-sub mono" id="outCwCornerBase_FL">No-Spacers Base: 358 kg</div>
               </div>
 
               <div class="cw-readonly-pad-box" id="cwPadBox_FR">
                 <div class="cw-pad-corner-head">
                   <span class="cw-pad-corner-title">FR (RF)</span>
-                  <span class="cw-pad-delta-pill minus mono" id="outCwCornerDelta_FR">&minus;9 kg</span>
+                  <span class="cw-pad-delta-pill minus mono" id="outCwCornerDelta_FR">&minus;7 kg</span>
                 </div>
-                <div class="cw-pad-kg-val mono" id="outCwCornerKg_FR">373.0 <span class="cw-pad-kg-unit">kg</span></div>
-                <div class="cw-pad-base-sub mono" id="outCwCornerBase_FR">No-Spacers Base: 382.0 kg</div>
+                <div class="cw-pad-kg-val mono" id="outCwCornerKg_FR">381 <span class="cw-pad-kg-unit">kg</span></div>
+                <div class="cw-pad-base-sub mono" id="outCwCornerBase_FR">No-Spacers Base: 388 kg</div>
               </div>
             </div>
 
@@ -2372,18 +2372,18 @@
             <div class="cw-center-hub" id="cwCenterHub">
               <div class="cw-hub-col">
                 <span class="cw-hub-label">TOTAL WT</span>
-                <span class="cw-hub-val mono" id="outCwTotalKg">1372.0 kg</span>
-                <span class="cw-hub-sub mono" id="outCwDryCarSub">Dry: 1357.2 kg</span>
+                <span class="cw-hub-val mono" id="outCwTotalKg">1376 kg</span>
+                <span class="cw-hub-sub mono" id="outCwDryCarSub">Dry: 1361.2 kg</span>
               </div>
               <div class="cw-hub-col cw-hub-col-cross is-sweet-spot" id="cwHubColCross">
                 <span class="cw-hub-label">INTERCOMP CROSS / WEDGE</span>
-                <span class="cw-hub-val-cross mono" id="outCwCrossPct">49.38% RF+LR</span>
-                <span class="cw-hub-sub mono" id="outCwCrossKg">Wedge LF+RR: 50.62% (695 kg)</span>
+                <span class="cw-hub-val-cross mono" id="outCwCrossPct">49.56% RF+LR</span>
+                <span class="cw-hub-sub mono" id="outCwCrossKg">Wedge LF+RR: 50.44% (694 kg)</span>
               </div>
               <div class="cw-hub-col">
                 <span class="cw-hub-label">LEFT / RIGHT</span>
-                <span class="cw-hub-val mono" id="outCwLeftPct">48.5% L / 51.5% R</span>
-                <span class="cw-hub-sub mono" id="outCwLeftKg">665.0 L &bull; 707.0 R kg</span>
+                <span class="cw-hub-val mono" id="outCwLeftPct">48.40% L / 51.60% R</span>
+                <span class="cw-hub-sub mono" id="outCwLeftKg">666 L &bull; 710 R kg</span>
               </div>
             </div>
 
@@ -2392,19 +2392,19 @@
               <div class="cw-readonly-pad-box" id="cwPadBox_RL">
                 <div class="cw-pad-corner-head">
                   <span class="cw-pad-corner-title">RL (LR)</span>
-                  <span class="cw-pad-delta-pill minus mono" id="outCwCornerDelta_RL">&minus;9 kg</span>
+                  <span class="cw-pad-delta-pill minus mono" id="outCwCornerDelta_RL">&minus;7 kg</span>
                 </div>
-                <div class="cw-pad-kg-val mono" id="outCwCornerKg_RL">304.0 <span class="cw-pad-kg-unit">kg</span></div>
-                <div class="cw-pad-base-sub mono" id="outCwCornerBase_RL">No-Spacers Base: 313.0 kg</div>
+                <div class="cw-pad-kg-val mono" id="outCwCornerKg_RL">301 <span class="cw-pad-kg-unit">kg</span></div>
+                <div class="cw-pad-base-sub mono" id="outCwCornerBase_RL">No-Spacers Base: 308 kg</div>
               </div>
 
               <div class="cw-readonly-pad-box" id="cwPadBox_RR">
                 <div class="cw-pad-corner-head">
                   <span class="cw-pad-corner-title">RR</span>
-                  <span class="cw-pad-delta-pill plus mono" id="outCwCornerDelta_RR">+8 kg</span>
+                  <span class="cw-pad-delta-pill plus mono" id="outCwCornerDelta_RR">+5 kg</span>
                 </div>
-                <div class="cw-pad-kg-val mono" id="outCwCornerKg_RR">334.0 <span class="cw-pad-kg-unit">kg</span></div>
-                <div class="cw-pad-base-sub mono" id="outCwCornerBase_RR">No-Spacers Base: 326.0 kg</div>
+                <div class="cw-pad-kg-val mono" id="outCwCornerKg_RR">329 <span class="cw-pad-kg-unit">kg</span></div>
+                <div class="cw-pad-base-sub mono" id="outCwCornerBase_RR">No-Spacers Base: 324 kg</div>
               </div>
             </div>
 
@@ -2412,11 +2412,11 @@
             <div class="cw-axle-box cw-axle-box-rear" id="cwAxleBoxRear">
               <div class="cw-axle-eyebrow">OVERALL REAR</div>
               <div class="cw-axle-main-row">
-                <span class="cw-axle-kg mono" id="outCwRearKg">638.0 kg</span>
+                <span class="cw-axle-kg mono" id="outCwRearKg">630 kg</span>
                 <span class="cw-axle-dot">&bull;</span>
-                <span class="cw-axle-pct-pill mono" id="outCwRearPct">46.5%</span>
+                <span class="cw-axle-pct-pill mono" id="outCwRearPct">45.78%</span>
               </div>
-              <div class="cw-axle-sub mono txt-amber" id="outCwStaticRearDelta">+30 kg RR (334 vs 304 kg)</div>
+              <div class="cw-axle-sub mono txt-amber" id="outCwStaticRearDelta">+28 kg RR (329 vs 301 kg)</div>
             </div>
 
             <!-- SAVED SCALE SESSIONS (NO-SPACERS BASELINES) + "+ NEW SCALE SESSION" BUTTON -->
@@ -3967,7 +3967,7 @@
           <div class="num-stepper">
             <button type="button" class="stepper-btn" data-stepper-target="editBaseTiming" data-step="-0.5" aria-label="Decrease Baseline Timing">&minus;</button>
             <div class="num-input-wrap">
-              <input type="number" id="editBaseTiming" class="num-input" value="33.0" min="24.0" max="40.0" step="0.5" />
+              <input type="number" id="editBaseTiming" class="num-input" value="34.0" min="24.0" max="40.0" step="0.5" />
               <span class="num-unit-badge">&deg;</span>
             </div>
             <button type="button" class="stepper-btn" data-stepper-target="editBaseTiming" data-step="0.5" aria-label="Increase Baseline Timing">+</button>
@@ -5997,6 +5997,6 @@
   <!-- Toast Banner -->
   <div id="pitToast" class="pit-toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1.0.26"></script>
+  <script src="./app.js?v=1.0.27"></script>
 </body>
 </html>

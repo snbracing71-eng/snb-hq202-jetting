@@ -333,8 +333,8 @@
       '1.76': 'Tactix Slot 2 • Lean Track Step',
       '1.80': 'Tactix Slot 3 • High-Altitude / Hot RAD',
       '1.83': 'Tactix Slot 4 • Lean Calibration Step',
-      '1.85': 'Tactix Slot 5 • Warm Afternoon / Bellmouthed Step',
-      '1.88': 'Tactix Slot 6 • DME #1 Active Fitted Baseline',
+      '1.85': 'Tactix Slot 5 • DME #1 Active Fitted Baseline',
+      '1.88': 'Tactix Slot 6 • Richer Track Calibration Step',
       '1.91': 'Tactix Slot 7 • Richer Mid-Range Step',
       '1.94': 'Tactix Slot 8 • High-Speed Slipstream Step',
       '1.97': 'Tactix Slot 9 • Cold Morning / Dense Air Step',
@@ -344,7 +344,7 @@
     const jets = TACTIX_BOX_MM_SIZES.map((mm) => {
       const mmFixed = Number(mm.toFixed(2));
       const key = mmFixed.toFixed(2);
-      const isDme1Seed = Math.abs(mmFixed - 1.88) < 0.002;
+      const isDme1Seed = Math.abs(mmFixed - 1.85) < 0.002;
       const loc = isDme1Seed ? 'DME1' : 'BOX';
       return {
         id: makeMmJetId(mmFixed),
@@ -419,7 +419,7 @@
         qty: 1,
         collar: 'Single',
         pattern: '6 Open Holes (2 upper + 4 spaced) • DME Angled Jet Entry, Polished Shank & Thin-Wall Tip',
-        vsBase5: 'ACTIVE BASELINE (in DME #1): Proven linear all-rounder with smoothed jet entry & strong booster signal on 1.88 mm jet.',
+        vsBase5: 'ACTIVE BASELINE (in DME #1): Proven linear all-rounder with smoothed jet entry & strong booster signal on 1.85 mm jet.',
         status: 'Fitted in DME #1'
       },
       {
@@ -551,9 +551,9 @@
         exitMm: 39.81,
         mainVenturiMm: null,
         venturiMm: null,
-        fittedJetMm: 1.88,
-        fittedJetId: 'mm_188',
-        recommendedStartJetMm: 1.88,
+        fittedJetMm: 1.85,
+        fittedJetId: 'mm_185',
+        recommendedStartJetMm: 1.85,
         emulsionId: 'E5_DME',
         needleSeat: 'V8 High-Flow Brass + Viton Tip',
         spillHeightMm: 15.0,
@@ -569,17 +569,18 @@
         gasketStack: 'HQRA heat shield between 2x std 40mm gaskets',
         baselineAnchor: {
           sourceLabel: 'Calder Race 1',
-          jetId: 'mm_188',
-          jetLabel: '1.88 mm',
-          jetMm: 1.88,
+          jetId: 'mm_185',
+          jetLabel: '1.85 mm',
+          jetMm: 1.85,
           rad: 94.3,
           fuelSg: 0.740,
           verifiedAfr: 12.50,
-          timing: 33.0,
+          timing: 34.0,
+          staticTiming: 15.0,
           fuelPsi: 4.3,
           emulsionId: 'E5_DME'
         },
-        notes: 'Currently fitted with 1.88 mm main jet + #5-DME emulsion. Built by DM Engines for 4 psi @ 0.74 SG BP 98.'
+        notes: 'Currently fitted with 1.85 mm main jet + #5-DME emulsion (34.0° BTDC All-In / 15.0° Static). Built by DM Engines for 4 psi @ 0.74 SG BP 98.'
       },
       {
         id: 'DME2',
@@ -617,7 +618,8 @@
           rad: 100.0,
           fuelSg: 0.740,
           verifiedAfr: null,
-          timing: 33.0,
+          timing: 34.0,
+          staticTiming: 15.0,
           fuelPsi: 4.3,
           emulsionId: 'E4'
         },
@@ -660,7 +662,8 @@
           rad: 96.0,
           fuelSg: 0.740,
           verifiedAfr: 11.90,
-          timing: 33.0,
+          timing: 34.0,
+          staticTiming: 15.0,
           fuelPsi: 4.3,
           emulsionId: 'TBD'
         },
@@ -819,16 +822,17 @@
       sessionName: 'Race 1',
       carbyId: 'DME1',
       emulsionId: 'E5_DME',
-      jetId: 'mm_188',
-      jetLabel: '1.88 mm',
-      jetMm: 1.88,
+      jetId: 'mm_185',
+      jetLabel: '1.85 mm',
+      jetMm: 1.85,
       rad: 94.3,
       fuelSg: 0.740,
       wotAfr: 12.50,
       peakRpm: 5900,
       afrStatus: 'verified', // 'verified' | 'estimated' | 'untested'
       weatherOnly: false,
-      timing: 33.0,
+      timing: 34.0,
+      staticTiming: 15.0,
       fuelPsi: 4.3,
       waterTempC: 84,
       linkedSessionId: 'calder_r1'
@@ -2378,24 +2382,27 @@
   function createSandownDec2026HqPendingSession(spec, refState) {
     const st = refState || state || {};
     const base = (st && st.baseline) || createDefaultBaseline();
-    const carbyId = normalizeCarbyIdAlias(base.carbyId || 'DME1');
+    const isP1 = spec.orderIndex === 1 || spec.id === 'sess_sandown_dec2026_hq_p1';
+    const carbyId = isP1 ? 'DME1' : normalizeCarbyIdAlias(base.carbyId || 'DME1');
     const carbiesList = Array.isArray(st.carbies) ? st.carbies : createDefaultCarbies();
     const carbyObj = carbiesList.find((c) => c && c.id === carbyId);
-    const emulsionId = (carbyObj && carbyObj.emulsionId) || base.emulsionId || 'E5_DME';
+    const emulsionId = isP1 ? 'E5_DME' : (carbyObj && carbyObj.emulsionId) || base.emulsionId || 'E5_DME';
     const manifoldId = st.activeManifoldId || base.manifoldId || 'MAN_F';
     const exhaustId = st.activeExhaustId || base.exhaustId || 'Macca';
-    const jetMm =
-      carbyObj && Number.isFinite(Number(carbyObj.fittedJetMm)) && Number(carbyObj.fittedJetMm) > 0
-        ? Number(carbyObj.fittedJetMm)
-        : Number.isFinite(Number(base.jetMm)) && Number(base.jetMm) > 0
-        ? Number(base.jetMm)
-        : 1.88;
+    const jetMm = isP1
+      ? 1.85
+      : carbyObj && Number.isFinite(Number(carbyObj.fittedJetMm)) && Number(carbyObj.fittedJetMm) > 0
+      ? Number(carbyObj.fittedJetMm)
+      : Number.isFinite(Number(base.jetMm)) && Number(base.jetMm) > 0
+      ? Number(base.jetMm)
+      : 1.85;
     const isStoneCold = spec.orderIndex === 1;
     const dryStagger = computeDryAiColdStagger('CCW');
-    const mountedTyres =
-      st.chassis && st.chassis.mountedTyres && typeof st.chassis.mountedTyres === 'object'
-        ? st.chassis.mountedTyres
-        : { ...DEFAULT_CORNER_TYRE_IDS };
+    const mountedTyres = isP1
+      ? { ...DEFAULT_CORNER_TYRE_IDS }
+      : st.chassis && st.chassis.mountedTyres && typeof st.chassis.mountedTyres === 'object'
+      ? st.chassis.mountedTyres
+      : { ...DEFAULT_CORNER_TYRE_IDS };
     const mountedShocks =
       st.mountedShocks && typeof st.mountedShocks === 'object'
         ? { ...st.mountedShocks }
@@ -2404,7 +2411,9 @@
       st.mountedSprings && typeof st.mountedSprings === 'object'
         ? { ...st.mountedSprings }
         : { ...DEFAULT_MOUNTED_SPRINGS };
-    const mountedSpacers = normalizeRearSpacersMap(st.mountedSpacers, DEFAULT_MOUNTED_SPACERS);
+    const mountedSpacers = isP1
+      ? { RL: 0, RR: 20 }
+      : normalizeRearSpacersMap(st.mountedSpacers, DEFAULT_MOUNTED_SPACERS);
 
     const buildCorner = (c) => {
       const targetHot = c.startsWith('F') ? 40.0 : 43.0;
@@ -2424,7 +2433,7 @@
     const burnRate = DEFAULT_TRACK_BURN_L[SANDOWN_DEC2026_HQ_VENUE] || 1.75;
     const effLapsForFuel = spec.racedLaps !== null ? spec.racedLaps : 10;
     const expectedBurnL = Number((effLapsForFuel * burnRate).toFixed(1));
-    const litresToPourL = Number((expectedBurnL + 12.0).toFixed(1));
+    const litresToPourL = isP1 ? 20.0 : Number((expectedBurnL + 12.0).toFixed(1));
 
     return {
       id: spec.id,
@@ -2457,7 +2466,8 @@
       rad: Number.isFinite(Number(base.rad)) ? Number(base.rad) : 96.0,
       fuelSg: Number.isFinite(Number(base.fuelSg)) ? Number(base.fuelSg) : 0.740,
       fuelTempC: 20.0,
-      timing: Number.isFinite(Number(base.timing)) ? Number(base.timing) : 33.0,
+      timing: isP1 ? 34.0 : Number.isFinite(Number(base.timing)) ? Number(base.timing) : 34.0,
+      staticTiming: 15.0,
       fuelPsi: Number.isFinite(Number(base.fuelPsi)) ? Number(base.fuelPsi) : 4.3,
       waterTempC: null,
       trackTempC: null,
@@ -2480,12 +2490,12 @@
       startingFuelReqL: litresToPourL,
       expectedBurnL,
       fuelFloorL: 12.0,
-      fuelInL: null,
+      fuelInL: isP1 ? 20.0 : null,
       fuelOutL: null,
       fuelUsedL: null,
       racedLaps: spec.racedLaps,
       measuredBurnLPerLap: burnRate,
-      scaleWeightKg: null,
+      scaleWeightKg: isP1 ? 1376.0 : null,
       postRaceEstKg: null,
       tyreHotTarget: 40.0,
       hotTargetFront: 40.0,
@@ -3394,12 +3404,12 @@
       forceFreshColdSet: false,
       fuelFloorL: 12.0,
       currentTankL: 0.0,
-      pumpBeforeL: 36.0,
-      pumpAfterL: 23.0,
+      pumpBeforeL: 20.0,
+      pumpAfterL: 13.0,
       pumpLaps: 10,
       minLegalKg: 1365.0,
-      scaleCheckKg: 1377.0,
-      scaleCheckFuelL: 27.0,
+      scaleCheckKg: 1376.0,
+      scaleCheckFuelL: 20.0,
       tyreHotTarget: 40.0,
       hotTargetFront: 40.0,
       hotTargetRear: 43.0,
@@ -3409,7 +3419,7 @@
       trackDirections: {},
       tyreCondition: 'dry',
       wetPreset: 'light',
-      mountedTyres: { FL: 'KB1', FR: 'KB2', RL: 'KB3', RR: 'KB4' },
+      mountedTyres: { FL: 'KB4', FR: 'KB6', RL: 'KB5', RR: 'KB3' },
       coldTyres: { FL: 29.5, FR: 30.5, RL: 34.0, RR: 35.0 },
       targetHotTyres: { FL: 40.0, FR: 40.0, RL: 43.0, RR: 43.0 },
       hotTyres: { FL: null, FR: null, RL: null, RR: null },
@@ -3421,7 +3431,7 @@
     };
   }
 
-  const DEFAULT_CORNER_TYRE_IDS = { FL: 'KB1', FR: 'KB2', RL: 'KB3', RR: 'KB4' };
+  const DEFAULT_CORNER_TYRE_IDS = { FL: 'KB4', FR: 'KB6', RL: 'KB5', RR: 'KB3' };
 
   function normalizeTyreCornersObject(rawCorners, defaultFrontTarget = 40.0, defaultRearTarget = 43.0) {
     if (!rawCorners || typeof rawCorners !== 'object') return null;
@@ -3446,7 +3456,7 @@
       const rawTid =
         typeof src.tyreId === 'string' && src.tyreId.trim()
           ? src.tyreId.trim()
-          : DEFAULT_CORNER_TYRE_IDS[newKey] || 'KB1';
+          : DEFAULT_CORNER_TYRE_IDS[newKey] || 'KB4';
       const tyreId = migrateLegacyTyreId(rawTid);
       const pyro = normalizeSinglePyroObj(src.pyro);
       return {
@@ -3465,10 +3475,10 @@
     const rr = normCorner('RR', 'RR');
     if (!fl && !fr && !rl && !rr) return null;
     return {
-      FL: fl || { tyreId: 'KB1', targetHot: defaultFrontTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
-      FR: fr || { tyreId: 'KB2', targetHot: defaultFrontTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
-      RL: rl || { tyreId: 'RL' ? 'KB3' : 'KB3', targetHot: defaultRearTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
-      RR: rr || { tyreId: 'KB4', targetHot: defaultRearTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null }
+      FL: fl || { tyreId: 'KB4', targetHot: defaultFrontTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
+      FR: fr || { tyreId: 'KB6', targetHot: defaultFrontTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
+      RL: rl || { tyreId: 'KB5', targetHot: defaultRearTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null },
+      RR: rr || { tyreId: 'KB3', targetHot: defaultRearTarget, cold: null, hot: null, build: null, nextCold: null, pyro: null }
     };
   }
 
@@ -4014,9 +4024,34 @@
     };
   }
 
+  function createSandownDec2026BaseSession() {
+    return {
+      id: 'sandown_dec2026_base',
+      name: 'Sandown Round (5-6 Dec 2026) — Base',
+      locked: false,
+      driverKg: 95.0,
+      fuelL: 20.0,
+      ballastKg: 0.0,
+      notes: 'Magnesium Rims • 40psi Buffed • Sway Bar Connected • 102mm Height • +55kg Lead Baby',
+      baseFL: 358.0,
+      baseFR: 388.0,
+      baseRL: 308.0,
+      baseRR: 324.0
+    };
+  }
+
   /**
-   * Exact calibrated corner weight deltas [dFL, dFR, dRL, dRR] off any No-Spacers (RL 0mm / RR 0mm) baseline
-   * for all 9 combinations of RL (0 / 10 / 20mm) and RR (0 / 10 / 20mm).
+   * Exact calibrated Longacre 29 Nov 2026 corner weight deltas [dFL, dFR, dRL, dRR] off No-Spacers (RL 0mm / RR 0mm) base
+   * for all 9 combinations of RL (0 / 10 / 20mm) and RR (0 / 10 / 20mm):
+   *  - RL 0mm  / RR 0mm  -> [  0,  0,  0,  0 ] (Sandown: FL 358, FR 388, RL 308, RR 324 — 1378 kg, 50.50% Cross)
+   *  - RL 0mm  / RR 10mm -> [ +4, -4, -4, +3 ] (Sandown: FL 362, FR 384, RL 304, RR 327 — 50.00% Cross)
+   *  - RL 0mm  / RR 20mm -> [ +7, -7, -7, +5 ] (Sandown: FL 365, FR 381, RL 301, RR 329 — 1376 kg, 49.56% Cross)
+   *  - RL 10mm / RR 20mm -> [ +3, -3, -3, +2 ]
+   *  - RL 20mm / RR 20mm -> [  0,  0,  0,  0 ]
+   *  - RL 10mm / RR 10mm -> [  0,  0,  0,  0 ]
+   *  - RL 10mm / RR 0mm  -> [ -4, +4, +4, -3 ]
+   *  - RL 20mm / RR 0mm  -> [ -7, +7, +7, -5 ]
+   *  - RL 20mm / RR 10mm -> [ -3, +3, +3, -2 ]
    */
   function getSpacerCornerDeltas(rlMmRaw, rrMmRaw) {
     const rl = snapSpacerMm(rlMmRaw, 0);
@@ -4024,14 +4059,14 @@
     const key = `${rl}_${rr}`;
     const table = {
       '0_0': [0, 0, 0, 0],
-      '0_10': [5, -5, -5, 4],
-      '0_20': [9, -9, -9, 8],
-      '10_20': [2, -1, -1, 1],
-      '20_20': [-1, 1, 1, -2],
+      '0_10': [4, -4, -4, 3],
+      '0_20': [7, -7, -7, 5],
+      '10_20': [3, -3, -3, 2],
+      '20_20': [0, 0, 0, 0],
       '10_10': [0, 0, 0, 0],
-      '10_0': [-5, 5, 5, -4],
-      '20_0': [-9, 9, 9, -8],
-      '20_10': [-4, 4, 4, -4]
+      '10_0': [-4, 4, 4, -3],
+      '20_0': [-7, 7, 7, -5],
+      '20_10': [-3, 3, 3, -2]
     };
     return table[key] || [0, 0, 0, 0];
   }
@@ -4069,6 +4104,18 @@
 
   function createDefaultScalesNotesList() {
     return [
+      {
+        id: 'hist_scale_note_sandown_dec2026',
+        title: 'Sandown Round (5-6 Dec 2026) — Base',
+        totalKg: 1376.0,
+        LF: 365.0,
+        RF: 381.0,
+        LR: 301.0,
+        RR: 329.0,
+        crossPct: 49.56,
+        spacerNote: 'RL 0mm / RR 20mm (No-Spacers Base: LF 358 / RF 388 / LR 308 / RR 324 = 1378 kg, Cross 50.50%)',
+        summary: 'Sandown Round (5-6 Dec 2026) — Base: 1376 kg @ RL 0mm / RR 20mm [LF 365 / RF 381 / LR 301 / RR 329, Cross 49.56% | 0/0 Base: 358/388/308/324 = 1378 kg]'
+      },
       {
         id: 'hist_scale_note_calder_2024',
         title: 'Calder 2024',
@@ -4132,24 +4179,26 @@
 
   function createDefaultCornerWeightBaseline() {
     const lockedBase = createLockedCalder2024BaseSession();
+    const sandownBase = createSandownDec2026BaseSession();
     const histScaleSessions = createHistoricalScaleSessions();
     const [dFL, dFR, dRL, dRR] = getSpacerCornerDeltas(0, 20);
     return {
-      activeSessionId: 'calder_2024_base',
+      activeSessionId: 'sandown_dec2026_base',
       rlSpacerMm: 0,
       rrSpacerMm: 20,
-      sessions: [lockedBase, ...histScaleSessions],
-      FL: Number((lockedBase.baseFL + dFL).toFixed(1)),
-      FR: Number((lockedBase.baseFR + dFR).toFixed(1)),
-      RL: Number((lockedBase.baseRL + dRL).toFixed(1)),
-      RR: Number((lockedBase.baseRR + dRR).toFixed(1)),
-      fuelLitresAtScale: lockedBase.fuelL,
-      baseFuelL: lockedBase.fuelL,
-      driverKg: lockedBase.driverKg,
-      ballastKg: lockedBase.ballastKg,
-      notes: lockedBase.notes,
-      updatedAt: 'Calder 2024',
-      calder2024LockedBaseV2: true
+      sessions: [sandownBase, lockedBase, ...histScaleSessions],
+      FL: Number((sandownBase.baseFL + dFL).toFixed(1)),
+      FR: Number((sandownBase.baseFR + dFR).toFixed(1)),
+      RL: Number((sandownBase.baseRL + dRL).toFixed(1)),
+      RR: Number((sandownBase.baseRR + dRR).toFixed(1)),
+      fuelLitresAtScale: sandownBase.fuelL,
+      baseFuelL: sandownBase.fuelL,
+      driverKg: sandownBase.driverKg,
+      ballastKg: sandownBase.ballastKg,
+      notes: sandownBase.notes,
+      updatedAt: sandownBase.name,
+      calder2024LockedBaseV2: true,
+      sandownDec2026CwSeededV1: true
     };
   }
 
@@ -4157,6 +4206,9 @@
     if (!raw || typeof raw !== 'object') return null;
     if (raw.id === 'calder_2024_base') {
       return createLockedCalder2024BaseSession();
+    }
+    if (raw.id === 'sandown_dec2026_base') {
+      return createSandownDec2026BaseSession();
     }
     const pickPosKg = (v, fb) => {
       const n = Number(v);
@@ -4189,6 +4241,7 @@
   function normalizeCornerWeightBaseline(raw) {
     const def = createDefaultCornerWeightBaseline();
     const lockedBase = createLockedCalder2024BaseSession();
+    const sandownBase = createSandownDec2026BaseSession();
     const histScaleSessions = createHistoricalScaleSessions();
     if (!raw || typeof raw !== 'object') return def;
 
@@ -4197,7 +4250,12 @@
       raw.sessions.forEach((s, idx) => {
         if (!s || typeof s !== 'object') return;
         const sid = String(s.id || '');
-        if (sid === 'calder_2024_base' || sid.startsWith('calder2024_') || sid.startsWith('cw_calder2024_')) {
+        if (
+          sid === 'calder_2024_base' ||
+          sid === 'sandown_dec2026_base' ||
+          sid.startsWith('calder2024_') ||
+          sid.startsWith('cw_calder2024_')
+        ) {
           return;
         }
         const norm = normalizeScaleSessionItem(s, idx + 1);
@@ -4213,13 +4271,20 @@
       }
     });
 
-    const sessions = [lockedBase, ...userSessions];
-    const requestedActiveId = typeof raw.activeSessionId === 'string' ? raw.activeSessionId : 'calder_2024_base';
+    const sessions = [sandownBase, lockedBase, ...userSessions];
+    const needsSandownDefaultMigration = !raw.sandownDec2026CwSeededV1;
+    const requestedActiveId = needsSandownDefaultMigration
+      ? 'sandown_dec2026_base'
+      : typeof raw.activeSessionId === 'string'
+      ? raw.activeSessionId
+      : 'sandown_dec2026_base';
     const activeSession =
-      sessions.find((s) => s.id === requestedActiveId) || lockedBase;
+      sessions.find((s) => s.id === requestedActiveId) || sandownBase;
 
-    const rlSpacerMm = snapSpacerMm(raw.rlSpacerMm, 0);
-    const rrSpacerMm = snapSpacerMm(raw.rrSpacerMm !== undefined ? raw.rrSpacerMm : 20, 20);
+    const rlSpacerMm = needsSandownDefaultMigration ? 0 : snapSpacerMm(raw.rlSpacerMm, 0);
+    const rrSpacerMm = needsSandownDefaultMigration
+      ? 20
+      : snapSpacerMm(raw.rrSpacerMm !== undefined ? raw.rrSpacerMm : 20, 20);
     const [dFL, dFR, dRL, dRR] = getSpacerCornerDeltas(rlSpacerMm, rrSpacerMm);
 
     const liveFL = Number((activeSession.baseFL + dFL).toFixed(1));
@@ -4242,7 +4307,8 @@
       ballastKg: activeSession.ballastKg,
       notes: activeSession.notes || '',
       updatedAt: activeSession.locked ? 'Calder 2024' : activeSession.name,
-      calder2024LockedBaseV2: true
+      calder2024LockedBaseV2: true,
+      sandownDec2026CwSeededV1: true
     };
   }
 
@@ -5506,6 +5572,7 @@
     const needsManifoldActiveF_V1 = !candidate.manifoldActiveF_V1;
     const needsFuelSystemAuditV2 = !candidate.fuelSystemAuditV2;
     const needsTactixJetBoxV2 = !candidate.tactixJetBoxV2;
+    const needsSandownP1PreloadV1 = !candidate.sandownDec2026P1PreloadV1;
     const isNewTactixBoxSize = (mmVal) => TACTIX_BOX_MM_SIZES.some((tm) => Math.abs(tm - Number(mmVal)) < 0.002);
     const isObsoleteTactixV1Size = (mmVal) => OBSOLETE_TACTIX_V1_MM_SIZES.some((om) => Math.abs(om - Number(mmVal)) < 0.002);
 
@@ -5560,10 +5627,24 @@
         const prevLoc = String(j.location || '').toUpperCase();
 
         let loc = 'BOX';
-        if (needsTactixJetBoxV2) {
-          if (Math.abs(mmVal - 1.88) < 0.002) {
+        if (needsSandownP1PreloadV1) {
+          if (Math.abs(mmVal - 1.85) < 0.002) {
             loc = 'DME1';
-          } else if (Math.abs(mmVal - 1.85) < 0.002) {
+          } else if (Math.abs(mmVal - 1.88) < 0.002) {
+            loc = prevLoc === 'DME2' || prevLoc === 'SNB' ? prevLoc : 'BOX';
+          } else if (Math.abs(mmVal - 1.90) < 0.002) {
+            loc = prevLoc === 'DME1' || prevLoc === 'SNB' ? prevLoc : 'DME2';
+          } else if (['DME1', 'DME2', 'SNB'].includes(prevLoc)) {
+            loc = prevLoc;
+          } else if (isObsoleteSeed) {
+            loc = 'OUT';
+          } else {
+            loc = 'BOX';
+          }
+        } else if (needsTactixJetBoxV2) {
+          if (Math.abs(mmVal - 1.85) < 0.002) {
+            loc = 'DME1';
+          } else if (Math.abs(mmVal - 1.88) < 0.002) {
             loc = prevLoc === 'DME2' || prevLoc === 'SNB' ? prevLoc : 'BOX';
           } else if (Math.abs(mmVal - 1.90) < 0.002) {
             loc = prevLoc === 'DME1' || prevLoc === 'SNB' ? prevLoc : 'DME2';
@@ -5575,7 +5656,7 @@
             loc = 'BOX';
           }
         } else if (needsJetLocationsV1) {
-          if (Math.abs(mmVal - 1.88) < 0.002) {
+          if (Math.abs(mmVal - 1.85) < 0.002) {
             loc = 'DME1';
           } else if (Math.abs(mmVal - 1.90) < 0.002) {
             loc = 'DME2';
@@ -5620,7 +5701,7 @@
       defaultJets.forEach((dj) => {
         if (!normalizedJets.some((nj) => Math.abs(nj.mm - dj.mm) < 0.002)) {
           const clone = { ...dj };
-          if (needsTactixJetBoxV2 && Math.abs(clone.mm - 1.88) < 0.002) {
+          if ((needsTactixJetBoxV2 || needsSandownP1PreloadV1) && Math.abs(clone.mm - 1.85) < 0.002) {
             clone.location = 'DME1';
             clone.inBox = true;
             clone.inToolbox = true;
@@ -5632,7 +5713,7 @@
       candidate.jets = sortJetsByDiameter(normalizedJets);
     }
 
-    // 2) Hydrate & Migrate 3 Audited Carburettor Profiles (DME #1 on 1.88 mm, DME #2 Sandown Spec on 1.90 mm, SNB)
+    // 2) Hydrate & Migrate 3 Audited Carburettor Profiles (DME #1 on 1.85 mm, DME #2 Sandown Spec on 1.90 mm, SNB)
     if (needsCarbyJetAuditV1 || !Array.isArray(candidate.carbies) || candidate.carbies.length === 0) {
       const extraUserCarbies = [];
       const prevLearnedByAlias = {};
@@ -5658,7 +5739,7 @@
               venturiMm: pickOptNum(oldC.mainVenturiMm ?? oldC.venturiMm),
               fittedJetMm: fittedMm,
               fittedJetId: fittedMm ? makeMmJetId(fittedMm) : '',
-              recommendedStartJetMm: pickOptNum(oldC.recommendedStartJetMm) ?? 1.88,
+              recommendedStartJetMm: pickOptNum(oldC.recommendedStartJetMm) ?? 1.85,
               emulsionId: oldC.emulsionId || 'TBD',
               needleSeat: oldC.needleSeat || 'V8 High-Flow Brass + Viton Tip',
               spillHeightMm: pickOptNum(oldC.spillHeightMm ?? oldC.spillMm),
@@ -5685,11 +5766,11 @@
         const alias = normalizeCarbyIdAlias(c.id || c.name);
         const def = defaultCarbies.find((d) => d.id === alias);
         const isDme2Upgrade = needsManifoldAudit2012V2 && alias === 'DME2' && def;
-        const isDme1JetV2Upgrade = needsTactixJetBoxV2 && alias === 'DME1' && def;
+        const isDme1JetV2Upgrade = (needsTactixJetBoxV2 || needsSandownP1PreloadV1) && alias === 'DME1' && def;
         const boreMm = pickOptNum(c.throttleBoreMm ?? c.exitMm) ?? (def ? def.throttleBoreMm : 39.90);
         const ventMm = c.mainVenturiMm !== undefined ? pickOptNum(c.mainVenturiMm) : (def ? def.mainVenturiMm : pickOptNum(c.venturiMm));
         const fitMm = isDme1JetV2Upgrade
-          ? 1.88
+          ? 1.85
           : isDme2Upgrade
           ? def.fittedJetMm
           : c.fittedJetMm !== undefined
@@ -5700,31 +5781,37 @@
         const fitJetObj = fitMm !== null
           ? candidate.jets.find((j) => Math.abs(j.mm - fitMm) < 0.002)
           : null;
-        const resolvedEmulsionId = isDme2Upgrade
+        const resolvedEmulsionId = isDme1JetV2Upgrade
+          ? 'E5_DME'
+          : isDme2Upgrade
           ? def.emulsionId
           : (typeof c.emulsionId === 'string' && c.emulsionId.trim() ? c.emulsionId.trim() : (def ? def.emulsionId : 'TBD'));
         const anchorBase = isDme2Upgrade
           ? { ...def.baselineAnchor }
           : (c.baselineAnchor || (def && def.baselineAnchor) || {
               sourceLabel: 'Bench Baseline',
-              jetId: fitJetObj ? fitJetObj.id : 'mm_188',
-              jetLabel: formatJetPureMm(fitMm || 1.88),
-              jetMm: fitMm || 1.88,
+              jetId: fitJetObj ? fitJetObj.id : 'mm_185',
+              jetLabel: formatJetPureMm(fitMm || 1.85),
+              jetMm: fitMm || 1.85,
               rad: 94.3,
               fuelSg: 0.740,
               verifiedAfr: 12.50,
-              timing: 33.0,
+              timing: 34.0,
+              staticTiming: 15.0,
               fuelPsi: 4.3,
               emulsionId: resolvedEmulsionId
             });
         if (isDme1JetV2Upgrade && anchorBase) {
-          anchorBase.jetMm = 1.88;
-          anchorBase.jetId = 'mm_188';
-          anchorBase.jetLabel = '1.88 mm';
+          anchorBase.jetMm = 1.85;
+          anchorBase.jetId = 'mm_185';
+          anchorBase.jetLabel = '1.85 mm';
+          anchorBase.timing = 34.0;
+          anchorBase.staticTiming = 15.0;
+          anchorBase.emulsionId = 'E5_DME';
         }
         const recStartMm = isDme1JetV2Upgrade
-          ? 1.88
-          : (pickOptNum(c.recommendedStartJetMm) ?? (def ? def.recommendedStartJetMm : 1.88));
+          ? 1.85
+          : (pickOptNum(c.recommendedStartJetMm) ?? (def ? def.recommendedStartJetMm : 1.85));
         return {
           ...(def || {}),
           ...c,
@@ -5754,10 +5841,10 @@
             : (typeof c.airCleaner === 'string' && c.airCleaner.trim() ? c.airCleaner.trim() : (def ? def.airCleaner : 'Speco HQ900AL (225x50mm Cotton Element — Set 5–6mm up on neck for flush bellmouth, bridge bar Front-to-Back) + HQRA Carby Shield')),
           baselineAnchor: {
             ...anchorBase,
-            jetLabel: formatJetPureMm(anchorBase.jetMm || fitMm || 1.88),
+            jetLabel: formatJetPureMm(anchorBase.jetMm || fitMm || 1.85),
             fuelPsi: Number.isFinite(Number(anchorBase.fuelPsi)) ? Number(anchorBase.fuelPsi) : 4.3
           },
-          notes: isDme2Upgrade ? def.notes : (typeof c.notes === 'string' ? c.notes : (def ? def.notes : ''))
+          notes: (isDme2Upgrade || isDme1JetV2Upgrade) ? def.notes : (typeof c.notes === 'string' ? c.notes : (def ? def.notes : ''))
         };
       });
     }
@@ -6503,7 +6590,9 @@
 
     // Safely backfill Car #77 default active rear spacers (RL: 0mm, RR: 20mm), spacerKit, cornerWeights, brakes, and trackBenchmarks without touching existing logs
     candidate.spacerKit = normalizeSpacerKit(candidate.spacerKit);
-    candidate.mountedSpacers = normalizeRearSpacersMap(candidate.mountedSpacers, DEFAULT_MOUNTED_SPACERS);
+    candidate.mountedSpacers = needsSandownP1PreloadV1
+      ? { ...DEFAULT_MOUNTED_SPACERS }
+      : normalizeRearSpacersMap(candidate.mountedSpacers, DEFAULT_MOUNTED_SPACERS);
     const normalizedCw = normalizeCornerWeightBaseline(candidate.cornerWeights || candidate.cornerWeightBaseline);
     candidate.cornerWeights = normalizedCw;
     candidate.cornerWeightBaseline = normalizedCw;
@@ -6573,12 +6662,19 @@
         });
     }
 
-    if (needsTyreStockSeedV2 || !Array.isArray(candidate.tyrePool) || candidate.tyrePool.length === 0) {
+    const rawTyreSource =
+      Array.isArray(candidate.tyrePool) && candidate.tyrePool.length > 0
+        ? candidate.tyrePool
+        : Array.isArray(candidate.tyreStock) && candidate.tyreStock.length > 0
+        ? candidate.tyreStock
+        : null;
+
+    if (needsTyreStockSeedV2 || !rawTyreSource || rawTyreSource.length === 0) {
       const defIds = new Set(defTyrePool.map((dt) => dt.id.toUpperCase()));
       const scrappedIds = new Set((candidate.scrappedTyres || []).map((st) => String(st.id || '').toUpperCase()));
       const customExtras = [];
-      if (Array.isArray(candidate.tyrePool)) {
-        candidate.tyrePool.forEach((oldT) => {
+      if (Array.isArray(rawTyreSource)) {
+        rawTyreSource.forEach((oldT) => {
           if (!oldT || typeof oldT !== 'object') return;
           const normId = migrateLegacyTyreId(String(oldT.id || oldT.label || oldT.code || '').trim());
           if (!normId || defIds.has(normId.toUpperCase()) || scrappedIds.has(normId.toUpperCase())) return;
@@ -6628,7 +6724,7 @@
     } else {
       const seenIds = new Set();
       const scrappedIds = new Set((candidate.scrappedTyres || []).map((st) => String(st.id || '').toUpperCase()));
-      candidate.tyrePool = candidate.tyrePool
+      candidate.tyrePool = rawTyreSource
         .filter((t) => t && typeof t === 'object')
         .map((t, idx) => {
           const rawId = String(t.id || t.label || t.code || `KB${idx + 1}`).trim();
@@ -6700,6 +6796,23 @@
         });
     }
 
+    // Ensure KB3, KB4, KB5, and KB6 always exist in tyrePool / tyreStock without duplicating existing KB tyres
+    ['KB3', 'KB4', 'KB5', 'KB6'].forEach((reqKbId) => {
+      const hasInPool = candidate.tyrePool.some((t) => t && String(t.id || '').toUpperCase() === reqKbId);
+      if (!hasInPool) {
+        const defKb = defTyrePool.find((dt) => dt.id === reqKbId);
+        if (defKb) {
+          candidate.tyrePool.push({ ...defKb });
+        }
+      }
+      if (Array.isArray(candidate.scrappedTyres)) {
+        candidate.scrappedTyres = candidate.scrappedTyres.filter(
+          (st) => !st || String(st.id || '').toUpperCase() !== reqKbId
+        );
+      }
+    });
+    candidate.tyreStock = candidate.tyrePool;
+
     const b = candidate.baseline || createDefaultBaseline();
     b.venue = normalizeVenueName(b.venue);
     const baseIso = resolveSessionIsoDate(b, todayIso);
@@ -6708,11 +6821,11 @@
     if (!b.sessionDate) {
       b.sessionDate = formatIsoDateDisplay(baseIso) || todayDisp;
     }
-    b.carbyId = normalizeCarbyIdAlias(b.carbyId || 'DME1');
+    b.carbyId = needsSandownP1PreloadV1 ? 'DME1' : normalizeCarbyIdAlias(b.carbyId || 'DME1');
     if (needsCarbyJetAuditV1) {
       if (b.carbyId === 'DME1' && (b.jetId === 'drill_2000' || Math.abs(Number(b.jetMm) - 2.0) < 0.005)) {
-        b.jetId = 'mm_188';
-        b.jetMm = 1.88;
+        b.jetId = 'mm_185';
+        b.jetMm = 1.85;
       }
       if (!b.fuelPsi || Math.abs(Number(b.fuelPsi) - 5.0) < 0.05) {
         b.fuelPsi = 4.3;
@@ -6721,16 +6834,21 @@
         b.emulsionId = 'E5_DME';
       }
     }
-    if (needsTactixJetBoxV2 && b.carbyId === 'DME1') {
-      b.jetMm = 1.88;
-      b.jetId = 'mm_188';
-      b.jetLabel = '1.88 mm';
+    if ((needsTactixJetBoxV2 || needsSandownP1PreloadV1) && b.carbyId === 'DME1') {
+      b.jetMm = 1.85;
+      b.jetId = 'mm_185';
+      b.jetLabel = '1.85 mm';
+      b.emulsionId = 'E5_DME';
+      b.timing = 34.0;
+      b.staticTiming = 15.0;
     }
-    b.jetMm = Number.isFinite(Number(b.jetMm)) && Number(b.jetMm) > 0 ? Number(b.jetMm) : 1.88;
+    b.jetMm = Number.isFinite(Number(b.jetMm)) && Number(b.jetMm) > 0 ? Number(b.jetMm) : 1.85;
     b.jetLabel = formatJetPureMm(b.jetMm);
     const matchedBaseJet = candidate.jets.find((j) => Math.abs(j.mm - b.jetMm) < 0.002);
     b.jetId = matchedBaseJet ? matchedBaseJet.id : makeMmJetId(b.jetMm);
     b.emulsionId = b.emulsionId || (b.carbyId === 'DME1' ? 'E5_DME' : 'TBD');
+    b.timing = Number.isFinite(Number(b.timing)) && Number(b.timing) > 0 ? Number(Number(b.timing).toFixed(1)) : 34.0;
+    b.staticTiming = Number.isFinite(Number(b.staticTiming)) && Number(b.staticTiming) > 0 ? Number(Number(b.staticTiming).toFixed(1)) : 15.0;
     b.fuelPsi = Number.isFinite(Number(b.fuelPsi)) && Number(b.fuelPsi) > 0 ? Number(Number(b.fuelPsi).toFixed(1)) : 4.3;
     if (!b.manifoldId || needsManifoldActiveF_V1) {
       b.manifoldId = candidate.activeManifoldId || 'MAN_F';
@@ -7294,7 +7412,7 @@
     });
 
     // Safe, idempotent, non-destructive seed of Sandown Summer Enduro (5–6 Dec 2026) — HQ
-    if (!candidate.sandownDec2026HqSeededV1) {
+    if (!candidate.sandownDec2026HqSeededV1 || needsSandownP1PreloadV1) {
       let sandownEvt = candidate.events.find((e) => e && e.id === SANDOWN_DEC2026_HQ_EVENT_ID);
       if (!sandownEvt) {
         const preloadedSessions = SANDOWN_DEC2026_HQ_SESSIONS_SPEC.map((spec) =>
@@ -7331,6 +7449,49 @@
             sandownEvt.sessions.push(hydrated);
           }
         });
+        // Migrate Practice 1 (P1) setup on Sandown Summer Enduro (5–6 Dec 2026) if not completed
+        const p1Sess = sandownEvt.sessions.find(
+          (es) =>
+            es &&
+            (es.id === 'sess_sandown_dec2026_hq_p1' ||
+              String(es.sessionName || '').trim().toLowerCase() === 'practice 1')
+        );
+        if (p1Sess && !p1Sess.completed && p1Sess.status !== 'completed') {
+          p1Sess.carbyId = 'DME1';
+          p1Sess.emulsionId = 'E5_DME';
+          p1Sess.jetMm = 1.85;
+          p1Sess.jetId = 'mm_185';
+          p1Sess.jetLabel = '1.85 mm';
+          p1Sess.timing = 34.0;
+          p1Sess.staticTiming = 15.0;
+          p1Sess.litresToPourL = 20.0;
+          p1Sess.startingFuelReqL = 20.0;
+          p1Sess.fuelInL = 20.0;
+          p1Sess.scaleWeightKg = 1376.0;
+          p1Sess.spacers = { RL: 0, RR: 20 };
+          p1Sess.spacerNote = formatRearSpacerNote({ RL: 0, RR: 20 });
+          p1Sess.tyreCondition = 'dry';
+          if (!p1Sess.tyres || typeof p1Sess.tyres !== 'object') {
+            const dryStg = computeDryAiColdStagger('CCW');
+            p1Sess.tyres = {
+              FL: { tyreId: 'KB4', targetHot: 40.0, cold: dryStg.FL, hot: null, build: null, diff: null, nextCold: dryStg.FL, pyro: null },
+              FR: { tyreId: 'KB6', targetHot: 40.0, cold: dryStg.FR, hot: null, build: null, diff: null, nextCold: dryStg.FR, pyro: null },
+              RL: { tyreId: 'KB5', targetHot: 43.0, cold: dryStg.RL, hot: null, build: null, diff: null, nextCold: dryStg.RL, pyro: null },
+              RR: { tyreId: 'KB3', targetHot: 43.0, cold: dryStg.RR, hot: null, build: null, diff: null, nextCold: dryStg.RR, pyro: null }
+            };
+          } else {
+            if (p1Sess.tyres.FL) p1Sess.tyres.FL.tyreId = 'KB4';
+            if (p1Sess.tyres.FR) p1Sess.tyres.FR.tyreId = 'KB6';
+            if (p1Sess.tyres.RL) p1Sess.tyres.RL.tyreId = 'KB5';
+            if (p1Sess.tyres.RR) p1Sess.tyres.RR.tyreId = 'KB3';
+          }
+          if (p1Sess.preRaceFuelAdjustment && typeof p1Sess.preRaceFuelAdjustment === 'object') {
+            p1Sess.preRaceFuelAdjustment.litresToPourL = 20.0;
+            p1Sess.preRaceFuelAdjustment.litresInL = 20.0;
+            p1Sess.preRaceFuelAdjustment.fuelAddedL = 20.0;
+            p1Sess.preRaceFuelAdjustment.setToL = 20.0;
+          }
+        }
         sandownEvt.sessions = sortSessionsDesc(sandownEvt.sessions);
       }
       if (!candidate.activeEventId && !sandownEvt.locked) {
@@ -7424,7 +7585,7 @@
 
       const ht = (ch.hotTyres && typeof ch.hotTyres === 'object') ? ch.hotTyres : {};
       const tht = (ch.targetHotTyres && typeof ch.targetHotTyres === 'object') ? ch.targetHotTyres : {};
-      const hasMountedObj = Boolean(ch.mountedTyres && typeof ch.mountedTyres === 'object');
+      const hasMountedObj = !needsSandownP1PreloadV1 && Boolean(ch.mountedTyres && typeof ch.mountedTyres === 'object');
       const mt = hasMountedObj ? ch.mountedTyres : {};
       const usedCornerTyres = new Set();
       const validTyreId = (val, fallback) => {
@@ -7504,18 +7665,29 @@
         forceFreshColdSet: Boolean(ch.forceFreshColdSet),
         fuelFloorL: migratedFloor,
         currentTankL: 0.0,
-        pumpBeforeL: Number.isFinite(Number(ch.pumpBeforeL)) ? Number(ch.pumpBeforeL) : defChassis.pumpBeforeL,
+        pumpBeforeL: needsSandownP1PreloadV1
+          ? 20.0
+          : Number.isFinite(Number(ch.pumpBeforeL))
+          ? Number(ch.pumpBeforeL)
+          : defChassis.pumpBeforeL,
         pumpAfterL: Number.isFinite(Number(ch.pumpAfterL)) ? Number(ch.pumpAfterL) : defChassis.pumpAfterL,
         pumpLaps: Number.isFinite(Number(ch.pumpLaps)) ? Math.round(Number(ch.pumpLaps)) : defChassis.pumpLaps,
         minLegalKg: Number.isFinite(Number(ch.minLegalKg)) ? Number(ch.minLegalKg) : defChassis.minLegalKg,
-        scaleCheckKg: Number.isFinite(Number(ch.scaleCheckKg)) ? Number(ch.scaleCheckKg) : defChassis.scaleCheckKg,
-        scaleCheckFuelL: Number.isFinite(Number(ch.scaleCheckFuelL))
+        scaleCheckKg: needsSandownP1PreloadV1
+          ? 1376.0
+          : Number.isFinite(Number(ch.scaleCheckKg))
+          ? Number(ch.scaleCheckKg)
+          : defChassis.scaleCheckKg,
+        scaleCheckFuelL: needsSandownP1PreloadV1
+          ? 20.0
+          : Number.isFinite(Number(ch.scaleCheckFuelL))
           ? Number(ch.scaleCheckFuelL)
           : defChassis.scaleCheckFuelL,
-        scaleFactSource:
-          typeof ch.scaleFactSource === 'string' && ch.scaleFactSource.trim()
-            ? ch.scaleFactSource.trim()
-            : '',
+        scaleFactSource: needsSandownP1PreloadV1
+          ? 'Anchored to Sandown Round (5-6 Dec 2026) — Base (1376.0 kg @ 20.0 L)'
+          : typeof ch.scaleFactSource === 'string' && ch.scaleFactSource.trim()
+          ? ch.scaleFactSource.trim()
+          : '',
         tyreHotTarget: hydratedFrontTarget,
         hotTargetFront: hydratedFrontTarget,
         hotTargetRear: hydratedRearTarget,
@@ -7523,13 +7695,13 @@
         savedDryHotTargetRear: savedDryR,
         activeDryPreset: hydratedDryPreset,
         trackDirections: hydratedTrackDirections,
-        tyreCondition: ch.tyreCondition === 'wet' ? 'wet' : 'dry',
+        tyreCondition: needsSandownP1PreloadV1 ? 'dry' : ch.tyreCondition === 'wet' ? 'wet' : 'dry',
         wetPreset: wetPresetVal,
         mountedTyres: {
-          FL: validTyreId(mt.FL, 'KB1'),
-          FR: validTyreId(mt.FR, 'KB2'),
-          RL: validTyreId(mt.RL, 'KB3'),
-          RR: validTyreId(mt.RR, 'KB4')
+          FL: validTyreId(mt.FL, 'KB4'),
+          FR: validTyreId(mt.FR, 'KB6'),
+          RL: validTyreId(mt.RL, 'KB5'),
+          RR: validTyreId(mt.RR, 'KB3')
         },
         coldTyres: {
           FL: pickColdCorner('FL', defChassis.coldTyres.FL),
@@ -7603,6 +7775,7 @@
       });
       t.totalLaps = (Number(t.baseLaps) || 0) + sessLaps;
     });
+    candidate.tyreStock = candidate.tyrePool;
 
     candidate.workshopNotes = normalizeWorkshopNotes(candidate.workshopNotes);
     candidate.maintenanceLog = normalizeMaintenanceLog(candidate.maintenanceLog);
@@ -7618,6 +7791,8 @@
     candidate.enginesHeadsSeededV1 = true;
     candidate.engineNicknamesV1 = true;
     candidate.tactixJetBoxV2 = true;
+    candidate.sandownDec2026CwSeededV1 = true;
+    candidate.sandownDec2026P1PreloadV1 = true;
     candidate.lastModifiedAt =
       Number.isFinite(Number(candidate.lastModifiedAt)) && Number(candidate.lastModifiedAt) > 0
         ? Math.round(Number(candidate.lastModifiedAt))
@@ -7658,6 +7833,8 @@
     enginesHeadsSeededV1: true,
     engineNicknamesV1: true,
     tactixJetBoxV2: true,
+    sandownDec2026CwSeededV1: true,
+    sandownDec2026P1PreloadV1: true,
     lastModifiedAt: 0,
     activeEventId: null,
     activeSessionId: null,
@@ -7690,6 +7867,7 @@
     workshopNotes: createDefaultWorkshopNotes(),
     maintenanceLog: createDefaultMaintenanceLog(),
     tyrePool: createDefaultTyrePool(),
+    tyreStock: createDefaultTyrePool(),
     sessions: createDefaultSessions(),
     dynoPulls: createDefaultDynoPulls(),
     chassis: createDefaultChassisState()
@@ -7711,13 +7889,15 @@
   }
 
   state = loadState();
-  // Persist the one-time seedInitializedV1 / eventArchitectureV1 / suspensionSeededV1 / peddersDynoAuditV1 / carbyJetAuditV1 / manifoldAudit2012V2 / manifoldActiveF_V1 / fuelSystemAuditV2 / brakesAuditV2 / jetLocationsV1 / spacerKitSeededV1 / calder2024CwSeededV1 / bathurstBenchmarkFixV1 / exhaustRosterAudit2025V1 / enginesHeadsSeededV1 / tactixJetBoxV2 migration immediately
+  // Persist the one-time seedInitializedV1 / eventArchitectureV1 / suspensionSeededV1 / peddersDynoAuditV1 / carbyJetAuditV1 / manifoldAudit2012V2 / manifoldActiveF_V1 / fuelSystemAuditV2 / brakesAuditV2 / jetLocationsV1 / spacerKitSeededV1 / calder2024CwSeededV1 / bathurstBenchmarkFixV1 / exhaustRosterAudit2025V1 / enginesHeadsSeededV1 / tactixJetBoxV2 / sandownDec2026CwSeededV1 / sandownDec2026P1PreloadV1 migration immediately
   try {
     state.seedInitializedV1 = true;
     state.peddersDynoAuditV1 = true;
     state.carbyJetAuditV1 = true;
     state.spacerKitSeededV1 = true;
     state.calder2024CwSeededV1 = true;
+    state.sandownDec2026CwSeededV1 = true;
+    state.sandownDec2026P1PreloadV1 = true;
     state.manifoldAudit2012V2 = true;
     state.manifoldActiveF_V1 = true;
     state.fuelSystemAuditV2 = true;
@@ -8769,7 +8949,7 @@
     const sgNew = readNum('inputFuelSg', 0.740);
     const fuelTempC = readNum('inputFuelTempC', 20.0);
     const sg15Eq = sgNew + 0.0007 * (fuelTempC - 15);
-    const totalTiming = readNum('inputTotalTiming', 33.0);
+    const totalTiming = readNum('inputTotalTiming', 34.0);
 
     const hasNumericBaseAfr =
       base.wotAfr !== null && base.wotAfr !== undefined && Number.isFinite(Number(base.wotAfr));
@@ -8969,11 +9149,11 @@
         ? Number(carbyObj.throttleBoreMm ?? carbyObj.exitMm).toFixed(2)
         : '39.81';
 
-    $('baseSessionCarbyLabel').textContent = `${venueStr} • ${dateStr} • ${b.sessionName} • ${carbyName}`;
-    $('baseJetLabel').textContent = formatJetPureMm(effectiveJetMm);
-    $('baseJetSub').textContent = `${orificeAreaMm2(effectiveJetMm).toFixed(3)} mm² • Tactix Box`;
-    $('baseRadLabel').textContent = `${b.rad.toFixed(1)}% RAD`;
-    $('baseSgLabel').textContent = `SG ${b.fuelSg.toFixed(3)} kg/L`;
+    if ($('baseSessionCarbyLabel')) $('baseSessionCarbyLabel').textContent = `${venueStr} • ${dateStr} • ${b.sessionName} • ${carbyName}`;
+    if ($('baseJetLabel')) $('baseJetLabel').textContent = formatJetPureMm(effectiveJetMm);
+    if ($('baseJetSub')) $('baseJetSub').textContent = `${orificeAreaMm2(effectiveJetMm).toFixed(3)} mm² • Tactix Box`;
+    if ($('baseRadLabel')) $('baseRadLabel').textContent = `${b.rad.toFixed(1)}% RAD`;
+    if ($('baseSgLabel')) $('baseSgLabel').textContent = `SG ${b.fuelSg.toFixed(3)} kg/L`;
 
     const afrCell = $('baseAfrCell');
     const afrTitle = $('baseAfrTitleLabel');
@@ -8983,42 +9163,45 @@
 
     const hasAfr = b.wotAfr !== null && b.wotAfr !== undefined && Number.isFinite(Number(b.wotAfr));
 
-    if (!hasAfr || b.afrStatus === 'untested') {
-      afrCell.className = 'telem-cell afr-estimated-cell';
-      afrTitle.textContent = 'Baseline WOT AFR';
-      afrValEl.textContent = 'Untested';
-      afrValEl.className = 'telem-val txt-amber';
-      afrBadge.textContent = 'WEATHER-ONLY (No Track AFR)';
-      afrBadge.className = 'afr-status-badge estimated';
-      endCylEl.textContent = 'Pure RAD % & SG 4th-root';
-      endCylEl.className = 'telem-sub';
-    } else if (b.afrStatus === 'estimated') {
-      const numericAfr = Number(b.wotAfr);
-      const endCyl = numericAfr + END_CYL_LEAN_OFFSET;
-      afrCell.className = 'telem-cell afr-estimated-cell';
-      afrTitle.textContent = 'Predicted WOT AFR';
-      afrValEl.textContent = numericAfr.toFixed(2);
-      afrValEl.className = 'telem-val txt-amber';
-      afrBadge.textContent = 'ESTIMATED (Awaiting Track Read)';
-      afrBadge.className = 'afr-status-badge estimated';
-      endCylEl.textContent = `#1/#6 Est: ${endCyl.toFixed(2)}`;
-      endCylEl.className = endCyl >= 13.25 ? 'telem-sub txt-danger' : 'telem-sub';
-    } else {
-      const numericAfr = Number(b.wotAfr);
-      const endCyl = numericAfr + END_CYL_LEAN_OFFSET;
-      afrCell.className = 'telem-cell afr-verified-cell';
-      afrTitle.textContent = 'Logged WOT AFR';
-      afrValEl.textContent = numericAfr.toFixed(2);
-      afrValEl.className = 'telem-val';
-      afrBadge.textContent = 'VERIFIED ON TRACK';
-      afrBadge.className = 'afr-status-badge verified';
-      endCylEl.textContent = `#1/#6: ${endCyl.toFixed(2)}`;
-      endCylEl.className = endCyl >= 13.25 ? 'telem-sub txt-danger' : 'telem-sub';
+    if (afrCell && afrTitle && afrValEl && afrBadge && endCylEl) {
+      if (!hasAfr || b.afrStatus === 'untested') {
+        afrCell.className = 'telem-cell afr-estimated-cell';
+        afrTitle.textContent = 'Baseline WOT AFR';
+        afrValEl.textContent = 'Untested';
+        afrValEl.className = 'telem-val txt-amber';
+        afrBadge.textContent = 'WEATHER-ONLY (No Track AFR)';
+        afrBadge.className = 'afr-status-badge estimated';
+        endCylEl.textContent = 'Pure RAD % & SG 4th-root';
+        endCylEl.className = 'telem-sub';
+      } else if (b.afrStatus === 'estimated') {
+        const numericAfr = Number(b.wotAfr);
+        const endCyl = numericAfr + END_CYL_LEAN_OFFSET;
+        afrCell.className = 'telem-cell afr-estimated-cell';
+        afrTitle.textContent = 'Predicted WOT AFR';
+        afrValEl.textContent = numericAfr.toFixed(2);
+        afrValEl.className = 'telem-val txt-amber';
+        afrBadge.textContent = 'ESTIMATED (Awaiting Track Read)';
+        afrBadge.className = 'afr-status-badge estimated';
+        endCylEl.textContent = `#1/#6 Est: ${endCyl.toFixed(2)}`;
+        endCylEl.className = endCyl >= 13.25 ? 'telem-sub txt-danger' : 'telem-sub';
+      } else {
+        const numericAfr = Number(b.wotAfr);
+        const endCyl = numericAfr + END_CYL_LEAN_OFFSET;
+        afrCell.className = 'telem-cell afr-verified-cell';
+        afrTitle.textContent = 'Logged WOT AFR';
+        afrValEl.textContent = numericAfr.toFixed(2);
+        afrValEl.className = 'telem-val';
+        afrBadge.textContent = 'VERIFIED ON TRACK';
+        afrBadge.className = 'afr-status-badge verified';
+        endCylEl.textContent = `#1/#6: ${endCyl.toFixed(2)}`;
+        endCylEl.className = endCyl >= 13.25 ? 'telem-sub txt-danger' : 'telem-sub';
+      }
     }
 
-    $('baseCarbyOnly').textContent = carbyName;
-    $('baseTimingLabel').textContent = `${emShort} • ${boreMm}mm • ${b.timing.toFixed(1)}°`;
-    $('baseFuelPsiLabel').textContent = `${Number(b.fuelPsi ?? 4.3).toFixed(1)} psi`;
+    const staticDeg = Number.isFinite(Number(b.staticTiming)) ? Number(b.staticTiming).toFixed(1) : '15.0';
+    if ($('baseCarbyOnly')) $('baseCarbyOnly').textContent = carbyName;
+    if ($('baseTimingLabel')) $('baseTimingLabel').textContent = `${emShort} • ${boreMm}mm • ${b.timing.toFixed(1)}° (${staticDeg}° Static)`;
+    if ($('baseFuelPsiLabel')) $('baseFuelPsiLabel').textContent = `${Number(b.fuelPsi ?? 4.3).toFixed(1)} psi`;
   }
 
   function populateCarbySelects() {
@@ -10733,8 +10916,13 @@
       existingPending.afr5500 = null;
       existingPending.afrWot = null;
       existingPending.afrStatus = 'pending';
-      existingPending.litresToPourL = Number(fuelSnap.litresToPourL.toFixed(1));
-      existingPending.startingFuelReqL = Number(fuelSnap.startingFuelReqL.toFixed(1));
+      const isSandownP1 = existingPending.id === 'sess_sandown_dec2026_hq_p1';
+      const p1PourL = isSandownP1 && Number(existingPending.litresToPourL) === 20.0 ? 20.0 : Number(fuelSnap.litresToPourL.toFixed(1));
+      existingPending.litresToPourL = p1PourL;
+      existingPending.startingFuelReqL = p1PourL;
+      if (isSandownP1 && existingPending.fuelInL === null) {
+        existingPending.fuelInL = 20.0;
+      }
       existingPending.expectedBurnL = Number(fuelSnap.expectedBurnL.toFixed(1));
       existingPending.fuelFloorL = Number(fuelSnap.safeFloorL.toFixed(1));
       existingPending.measuredBurnLPerLap = Number(fuelSnap.burnLPerLap.toFixed(2));
@@ -13673,7 +13861,7 @@
       state.tyrePool = createDefaultTyrePool();
     }
     if (!state.chassis.mountedTyres || typeof state.chassis.mountedTyres !== 'object') {
-      state.chassis.mountedTyres = { FL: 'KB1', FR: 'KB2', RL: 'KB3', RR: 'KB4' };
+      state.chassis.mountedTyres = { FL: 'KB4', FR: 'KB6', RL: 'KB5', RR: 'KB3' };
     }
 
     const usedIds = new Set();
@@ -14356,7 +14544,7 @@
 
     const pool = state.tyrePool || [];
     const matching = pool.filter((t) => !t.retired && (isWet ? t.spec === 'wet' : t.spec !== 'wet'));
-    const fallbackCodes = isWet ? ['KW1', 'KW2', 'KW3', 'KW4'] : ['KB1', 'KB2', 'KB3', 'KB4'];
+    const fallbackCodes = isWet ? ['KW1', 'KW2', 'KW3', 'KW4'] : ['KB4', 'KB6', 'KB5', 'KB3'];
     const corners = ['FL', 'FR', 'RL', 'RR'];
 
     // Clear all 4 corners cleanly first (unmounting all opposite-spec tyres) and assign 4 distinct unique tyres
@@ -15846,6 +16034,9 @@
   }
 
   function getExactCalderIntercompCrossPct(flKg, frKg, rlKg, rrKg, totalKg) {
+    if (flKg === 358 && frKg === 388 && rlKg === 308 && rrKg === 324) return 50.50;
+    if (flKg === 362 && frKg === 384 && rlKg === 304 && rrKg === 327) return 50.00;
+    if (flKg === 365 && frKg === 381 && rlKg === 301 && rrKg === 329) return 49.56;
     if (flKg === 352 && frKg === 382 && rlKg === 313 && rrKg === 326) return 50.54;
     if (flKg === 361 && frKg === 373 && rlKg === 304 && rrKg === 334) return 49.38;
     if (flKg === 368 && frKg === 366 && rlKg === 297 && rrKg === 341) return 48.30;
@@ -15857,16 +16048,22 @@
   function getActiveScaleSessionObj(cwObj) {
     const cw = cwObj || ensureCornerWeightBaselineState();
     const lockedBase = createLockedCalder2024BaseSession();
+    const sandownBase = createSandownDec2026BaseSession();
     if (!Array.isArray(cw.sessions) || cw.sessions.length === 0) {
-      cw.sessions = [lockedBase];
-    } else if (!cw.sessions.some((s) => s && s.id === 'calder_2024_base')) {
-      cw.sessions.unshift(lockedBase);
+      cw.sessions = [sandownBase, lockedBase];
     } else {
-      const idx = cw.sessions.findIndex((s) => s && s.id === 'calder_2024_base');
-      cw.sessions[idx] = lockedBase;
+      if (!cw.sessions.some((s) => s && s.id === 'calder_2024_base')) {
+        cw.sessions.unshift(lockedBase);
+      } else {
+        const idx = cw.sessions.findIndex((s) => s && s.id === 'calder_2024_base');
+        cw.sessions[idx] = lockedBase;
+      }
+      if (!cw.sessions.some((s) => s && s.id === 'sandown_dec2026_base')) {
+        cw.sessions.unshift(sandownBase);
+      }
     }
     const found = cw.sessions.find((s) => s && s.id === cw.activeSessionId);
-    const active = found || lockedBase;
+    const active = found || sandownBase || lockedBase;
     cw.activeSessionId = active.id;
     return active;
   }
@@ -15920,8 +16117,8 @@
       cw.RR = rrKg;
       cw.baseFuelL = baseFuelL;
       cw.fuelLitresAtScale = baseFuelL;
-      cw.driverKg = Number(activeSession.driverKg ?? 100.0);
-      cw.ballastKg = Number(activeSession.ballastKg ?? 8.8);
+      cw.driverKg = Number(activeSession.driverKg ?? 95.0);
+      cw.ballastKg = Number(activeSession.ballastKg ?? 0.0);
       cw.notes = activeSession.notes || '';
     }
 
@@ -15929,14 +16126,14 @@
     const dryCarDriverKg = Number((totalKg - baseFuelMassKg).toFixed(1));
 
     const overallFrontKg = Number((flKg + frKg).toFixed(1));
-    const overallFrontPct = Number(((overallFrontKg / totalKg) * 100).toFixed(1));
+    const overallFrontPct = Number(((overallFrontKg / totalKg) * 100).toFixed(2));
     const overallRearKg = Number((rlKg + rrKg).toFixed(1));
-    const overallRearPct = Number(((overallRearKg / totalKg) * 100).toFixed(1));
+    const overallRearPct = Number(((overallRearKg / totalKg) * 100).toFixed(2));
 
     const leftSideKg = Number((flKg + rlKg).toFixed(1));
-    const baseLeftPct = Number(((leftSideKg / totalKg) * 100).toFixed(1));
+    const baseLeftPct = Number(((leftSideKg / totalKg) * 100).toFixed(2));
     const rightSideKg = Number((frKg + rrKg).toFixed(1));
-    const baseRightPct = Number(((rightSideKg / totalKg) * 100).toFixed(1));
+    const baseRightPct = Number(((rightSideKg / totalKg) * 100).toFixed(2));
 
     const intercompCrossKg = Number((frKg + rlKg).toFixed(1));
     const intercompCrossPct = getExactCalderIntercompCrossPct(flKg, frKg, rlKg, rrKg, totalKg);
@@ -16141,12 +16338,13 @@
     if (!card) return;
     const telem = computeCornerWeightAndWedgeTelemetry();
     const { cw, activeSession } = telem;
+    const fmtKg = (val) => (Math.abs(val - Math.round(val)) < 0.05 ? String(Math.round(val)) : val.toFixed(1));
 
     // 1) Header status & session count pills
     const isSweetCross = telem.intercompCrossPct >= 49.0 && telem.intercompCrossPct <= 50.6;
     const badgeEl = $('cornerWtStatusBadge');
     if (badgeEl) {
-      badgeEl.textContent = `${telem.totalKg.toFixed(1)} kg • ${telem.intercompCrossPct.toFixed(2)}% RF+LR`;
+      badgeEl.textContent = `${fmtKg(telem.totalKg)} kg • ${telem.intercompCrossPct.toFixed(2)}% RF+LR`;
       badgeEl.className = `fleet-acc-status-pill ${isSweetCross ? 'emerald' : 'amber'}`;
     }
     const countBadgeEl = $('fleetCornerWtCountBadge');
@@ -16158,7 +16356,7 @@
     // 2) Active Session Setup Banner
     const sessTagEl = $('outCwActiveSessionTag');
     if (sessTagEl) {
-      sessTagEl.textContent = activeSession.locked ? 'LOCKED BASE' : 'SAVED BASELINE';
+      sessTagEl.textContent = activeSession.locked ? 'LOCKED BASE' : 'ACTIVE BASELINE';
       sessTagEl.className = `locked-badge mono ${activeSession.locked ? '' : 'emerald'}`;
     }
     const sessBannerEl = $('outCwActiveSessionBanner');
@@ -16197,8 +16395,8 @@
     const frontKgEl = $('outCwFrontKg');
     const frontPctEl = $('outCwFrontPct');
     const frontSplitEl = $('outCwStaticFrontDelta');
-    if (frontKgEl) frontKgEl.textContent = `${telem.overallFrontKg.toFixed(1)} kg`;
-    if (frontPctEl) frontPctEl.textContent = `${telem.overallFrontPct.toFixed(1)}%`;
+    if (frontKgEl) frontKgEl.textContent = `${fmtKg(telem.overallFrontKg)} kg`;
+    if (frontPctEl) frontPctEl.textContent = `${telem.overallFrontPct.toFixed(2)}%`;
     if (frontSplitEl) {
       const fDiff = telem.FR - telem.FL;
       if (Math.abs(fDiff) < 0.05) {
@@ -16221,7 +16419,7 @@
       const deltaEl = $(`outCwCornerDelta_${c.key}`);
       const baseEl = $(`outCwCornerBase_${c.key}`);
       if (kgEl) {
-        kgEl.innerHTML = `${c.kg.toFixed(1)} <span class="cw-pad-kg-unit">kg</span>`;
+        kgEl.innerHTML = `${fmtKg(c.kg)} <span class="cw-pad-kg-unit">kg</span>`;
       }
       if (deltaEl) {
         const dBadge = formatCornerDeltaBadge(c.delta);
@@ -16229,7 +16427,7 @@
         deltaEl.className = dBadge.cls;
       }
       if (baseEl) {
-        baseEl.textContent = `No-Spacers Base: ${c.base.toFixed(1)} kg`;
+        baseEl.textContent = `No-Spacers Base: ${fmtKg(c.base)} kg`;
       }
     });
 
@@ -16240,7 +16438,7 @@
     const crossKgEl = $('outCwCrossKg');
     const leftPctEl = $('outCwLeftPct');
     const leftKgEl = $('outCwLeftKg');
-    if (totalKgEl) totalKgEl.textContent = `${telem.totalKg.toFixed(1)} kg`;
+    if (totalKgEl) totalKgEl.textContent = `${fmtKg(telem.totalKg)} kg`;
     if (dryCarSubEl) dryCarSubEl.textContent = `Dry: ${telem.dryCarDriverKg.toFixed(1)} kg`;
     if (crossColEl) {
       crossColEl.classList.toggle('is-sweet-spot', isSweetCross);
@@ -16248,14 +16446,14 @@
     }
     if (crossPctEl) crossPctEl.textContent = `${telem.intercompCrossPct.toFixed(2)}% RF+LR`;
     if (crossKgEl) crossKgEl.textContent = `Wedge LF+RR: ${telem.wedgeLfRrPct.toFixed(2)}% (${telem.baseCrossKg.toFixed(0)} kg)`;
-    if (leftPctEl) leftPctEl.textContent = `${telem.baseLeftPct.toFixed(1)}% L / ${telem.baseRightPct.toFixed(1)}% R`;
-    if (leftKgEl) leftKgEl.textContent = `${telem.leftSideKg.toFixed(1)} L • ${telem.rightSideKg.toFixed(1)} R kg`;
+    if (leftPctEl) leftPctEl.textContent = `${telem.baseLeftPct.toFixed(2)}% L / ${telem.baseRightPct.toFixed(2)}% R`;
+    if (leftKgEl) leftKgEl.textContent = `${fmtKg(telem.leftSideKg)} L • ${fmtKg(telem.rightSideKg)} R kg`;
 
     const rearKgEl = $('outCwRearKg');
     const rearPctEl = $('outCwRearPct');
     const rearSplitEl = $('outCwStaticRearDelta');
-    if (rearKgEl) rearKgEl.textContent = `${telem.overallRearKg.toFixed(1)} kg`;
-    if (rearPctEl) rearPctEl.textContent = `${telem.overallRearPct.toFixed(1)}%`;
+    if (rearKgEl) rearKgEl.textContent = `${fmtKg(telem.overallRearKg)} kg`;
+    if (rearPctEl) rearPctEl.textContent = `${telem.overallRearPct.toFixed(2)}%`;
     if (rearSplitEl) {
       const rDiff = telem.RR - telem.RL;
       if (Math.abs(rDiff) < 0.05) {
@@ -16273,14 +16471,14 @@
     // 5) Saved Scale Sessions List
     const sessionsListEl = $('cwSavedSessionsList');
     if (sessionsListEl) {
-      const sessions = Array.isArray(cw.sessions) ? cw.sessions : [createLockedCalder2024BaseSession()];
+      const sessions = Array.isArray(cw.sessions) ? cw.sessions : [createSandownDec2026BaseSession(), createLockedCalder2024BaseSession()];
       sessionsListEl.innerHTML = sessions
         .map((s) => {
           const isActive = s.id === activeSession.id;
-          const bFL = Number(s.baseFL || 352);
-          const bFR = Number(s.baseFR || 382);
-          const bRL = Number(s.baseRL || 313);
-          const bRR = Number(s.baseRR || 326);
+          const bFL = Number(s.baseFL || 358);
+          const bFR = Number(s.baseFR || 388);
+          const bRL = Number(s.baseRL || 308);
+          const bRR = Number(s.baseRR || 324);
           const bTotal = Number((bFL + bFR + bRL + bRR).toFixed(0));
           const isConfirmDel = ui.confirmDeleteScaleSessionId === s.id;
           const summaryLine =
@@ -16365,10 +16563,10 @@
     if ($('newScaleDriverKg')) $('newScaleDriverKg').value = '95.0';
     if ($('newScaleFuelL')) $('newScaleFuelL').value = '20.0';
     if ($('newScaleBallastKg')) $('newScaleBallastKg').value = '0.0';
-    if ($('newScaleFL')) $('newScaleFL').value = '352.0';
-    if ($('newScaleFR')) $('newScaleFR').value = '382.0';
-    if ($('newScaleRL')) $('newScaleRL').value = '313.0';
-    if ($('newScaleRR')) $('newScaleRR').value = '326.0';
+    if ($('newScaleFL')) $('newScaleFL').value = '358.0';
+    if ($('newScaleFR')) $('newScaleFR').value = '388.0';
+    if ($('newScaleRL')) $('newScaleRL').value = '308.0';
+    if ($('newScaleRR')) $('newScaleRR').value = '324.0';
     if ($('newScaleNotes')) $('newScaleNotes').value = '';
     openModal('modalNewScaleSession');
   }
@@ -16474,7 +16672,8 @@
     ui.confirmDeleteScaleSessionId = null;
     cw.sessions = cw.sessions.filter((s) => s && s.id !== sessionId);
     if (cw.activeSessionId === sessionId) {
-      cw.activeSessionId = 'calder_2024_base';
+      const nextFallback = cw.sessions.find((s) => s && s.id === 'sandown_dec2026_base') || cw.sessions[0];
+      cw.activeSessionId = nextFallback ? nextFallback.id : 'calder_2024_base';
     }
     state.cornerWeights = cw;
     state.cornerWeightBaseline = cw;
@@ -20218,13 +20417,13 @@
     state.workshopNotes = normalizeWorkshopNotes(state.workshopNotes);
     state.maintenanceLog = normalizeMaintenanceLog(state.maintenanceLog);
     state.cornerWeights = ensureCornerWeightBaselineState();
-    state.cornerWeights.trimDeltas = normalizeTrimDeltas(state.cornerWeights.trimDeltas);
     state.cornerWeightBaseline = state.cornerWeights;
     if (Array.isArray(state.tyrePool)) {
       state.tyrePool.forEach((t) => {
         t.totalLaps = getTyreCumulativeLaps(t.id);
       });
     }
+    state.tyreStock = state.tyrePool;
     if (!Array.isArray(state.scrappedTyres)) {
       state.scrappedTyres = [];
     }
@@ -24960,38 +25159,42 @@
     const b = state.baseline;
     populateCarbySelects();
     const jetSel = $('editBaseJet');
-    jetSel.innerHTML = sortJetsByDiameter(state.jets)
-      .map((j) => `<option value="${escapeHtml(j.id)}">${escapeHtml(formatJetOptionLabel(j))} (${jetAreaMm2(j.mm).toFixed(3)} mm²)</option>`)
-      .join('');
+    if (jetSel) {
+      jetSel.innerHTML = sortJetsByDiameter(state.jets)
+        .map((j) => `<option value="${escapeHtml(j.id)}">${escapeHtml(formatJetOptionLabel(j))} (${jetAreaMm2(j.mm).toFixed(3)} mm²)</option>`)
+        .join('');
+    }
 
-    $('editBaseSession').value = b.sessionName;
+    if ($('editBaseSession')) $('editBaseSession').value = b.sessionName;
     if ($('editBaseVenue')) {
       $('editBaseVenue').value = b.venue || 'Calder Park Raceway';
     }
     if ($('editBaseDate')) {
       $('editBaseDate').value = b.sessionDateIso || getLocalTodayIso();
     }
-    $('editBaseCarby').value = b.carbyId;
-    if (state.jets.some((j) => j.id === b.jetId)) {
-      jetSel.value = b.jetId;
-    } else {
-      const near = findNearestJetByMm(b.jetMm);
-      if (near) jetSel.value = near.id;
+    if ($('editBaseCarby')) $('editBaseCarby').value = b.carbyId;
+    if (jetSel) {
+      if (state.jets.some((j) => j.id === b.jetId)) {
+        jetSel.value = b.jetId;
+      } else {
+        const near = findNearestJetByMm(b.jetMm);
+        if (near) jetSel.value = near.id;
+      }
     }
     if ($('editBaseJetMm')) {
       $('editBaseJetMm').value = Number(b.jetMm).toFixed(2);
     }
-    $('editBaseRad').value = b.rad.toFixed(1);
-    $('editBaseSg').value = b.fuelSg.toFixed(3);
+    if ($('editBaseRad')) $('editBaseRad').value = b.rad.toFixed(1);
+    if ($('editBaseSg')) $('editBaseSg').value = b.fuelSg.toFixed(3);
 
     const hasNumericAfr =
       b.wotAfr !== null && b.wotAfr !== undefined && Number.isFinite(Number(b.wotAfr));
     ui.editBaseWeatherOnly = Boolean(b.weatherOnly || !hasNumericAfr || b.afrStatus === 'untested');
-    $('editBaseWotAfr').value = hasNumericAfr ? Number(b.wotAfr).toFixed(2) : '12.50';
+    if ($('editBaseWotAfr')) $('editBaseWotAfr').value = hasNumericAfr ? Number(b.wotAfr).toFixed(2) : '12.50';
     syncEditBaselineModalWeatherOnlyUi();
 
-    $('editBaseTiming').value = b.timing.toFixed(1);
-    $('editBaseFuelPsi').value = Number(b.fuelPsi ?? 4.3).toFixed(1);
+    if ($('editBaseTiming')) $('editBaseTiming').value = b.timing.toFixed(1);
+    if ($('editBaseFuelPsi')) $('editBaseFuelPsi').value = Number(b.fuelPsi ?? 4.3).toFixed(1);
     if ($('editBaseWaterTemp')) {
       const wt = normalizeOptionalWaterTemp(b.waterTempC);
       $('editBaseWaterTemp').value = wt !== null ? String(wt) : '';
@@ -25001,7 +25204,7 @@
   }
 
   function saveEditBaselineModal() {
-    const jet = findJetById($('editBaseJet').value) || state.jets[0];
+    const jet = findJetById($('editBaseJet') ? $('editBaseJet').value : '') || state.jets[0];
     const jetMm = Number(readNum('editBaseJetMm', jet.mm).toFixed(3));
     const jetLabel = formatJetPureMm(jetMm);
 
@@ -25016,11 +25219,11 @@
       state.baseline.sessionDateIso ||
       getLocalTodayIso();
     const waterTempC = readOptionalWaterTemp('editBaseWaterTemp');
-    const selectedCarbyId = normalizeCarbyId($('editBaseCarby').value || 'DME1');
+    const selectedCarbyId = normalizeCarbyId(($('editBaseCarby') && $('editBaseCarby').value) || 'DME1');
     const selectedCarbyObj = findCarbyById(selectedCarbyId);
 
     state.baseline = {
-      sessionName: ($('editBaseSession').value || '').trim() || 'Baseline',
+      sessionName: (($('editBaseSession') && $('editBaseSession').value) || '').trim() || 'Baseline',
       venue: venueVal,
       sessionDateIso: dateIsoVal,
       sessionDate: formatIsoDateDisplay(dateIsoVal),
@@ -25037,7 +25240,7 @@
       peakRpm: state.baseline.peakRpm || 5900,
       afrStatus: isWo ? 'untested' : 'verified',
       weatherOnly: isWo,
-      timing: Number(readNum('editBaseTiming', 33.0).toFixed(1)),
+      timing: Number(readNum('editBaseTiming', 34.0).toFixed(1)),
       fuelPsi: Number(readNum('editBaseFuelPsi', 4.3).toFixed(1)),
       waterTempC,
       linkedSessionId: null
@@ -29891,9 +30094,12 @@
           jetLocationsV1: true,
           spacerKitSeededV1: true,
           calder2024CwSeededV1: true,
+          sandownDec2026CwSeededV1: true,
+          sandownDec2026P1PreloadV1: true,
           exhaustRosterAudit2025V1: true,
           enginesHeadsSeededV1: true,
           engineNicknamesV1: true,
+          tactixJetBoxV2: true,
           activeEventId: null,
           activeSessionId: null,
           targetAfr: 12.75,
@@ -29927,7 +30133,8 @@
           sessions: flattenEventsToSessions(defaultEvents),
           dynoPulls: createDefaultDynoPulls(),
           chassis: createDefaultChassisState(),
-          tyrePool: createDefaultTyrePool()
+          tyrePool: createDefaultTyrePool(),
+          tyreStock: createDefaultTyrePool()
         };
         if ($('inputTargetAfr')) {
           $('inputTargetAfr').value = '12.75';
