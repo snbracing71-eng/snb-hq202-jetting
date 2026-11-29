@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest-mech.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.27" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.28" />
 </head>
 <body class="crew-page-body">
   <!-- Sticky 3D Brushed-Metal AgerPro Header -->
@@ -102,7 +102,7 @@
     </div>
   </header>
 
-  <main class="app-shell crew-main-container" id="crewMechanicPage" data-crew-page="mechanic" role="main">
+  <main class="app-shell mechanic-shell crew-main-container" id="crewMechanicPage" data-crew-page="mechanic" role="main">
     <!-- Collapsible Cloud Sync Key Drawer (Toggled by tapping the top-right SYNCED/OFFLINE pill on mechanic phone/tablet) -->
     <section class="card crew-card" id="mechCloudSyncDrawer" style="display: none;">
       <div class="section-header crew-section-header">
@@ -204,7 +204,7 @@
 
           <div class="crew-prerace-checklist-stack" id="preRaceChecklistContainer">
             <!-- 1. TASK CARD A: Tyre Pressures Checked / Adjusted (Collapsible Drawer) -->
-            <div class="crew-expandable-task-card" id="taskCardTyrePressures" data-expandable-task="tyrePressures">
+            <div class="crew-expandable-task-card is-drawer-open" id="taskCardTyrePressures" data-expandable-task="tyrePressures">
               <div class="crew-task-card-header">
                 <button
                   type="button"
@@ -402,7 +402,7 @@
             </button>
 
             <!-- 4. TASK CARD B: Fuel Load Checked / Adjusted (Collapsible Drawer) -->
-            <div class="crew-expandable-task-card" id="taskCardFuelLoad" data-expandable-task="fuelLoad">
+            <div class="crew-expandable-task-card is-drawer-open" id="taskCardFuelLoad" data-expandable-task="fuelLoad">
               <div class="crew-task-card-header">
                 <button
                   type="button"
@@ -940,6 +940,6 @@
 
   <div id="pitToast" class="pit-toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1.0.27"></script>
+  <script src="./app.js?v=1.0.28"></script>
 </body>
 </html>

@@ -99,6 +99,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
+  width: 100%;
   background:
     radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, transparent 70%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0px, rgba(255, 255, 255, 0.014) 1px, transparent 1px, transparent 3px),
@@ -2376,6 +2377,7 @@ textarea:focus-visible {
   bottom: 0;
   left: 0;
   right: 0;
+  width: 100%;
   z-index: 50;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px),
@@ -5281,6 +5283,12 @@ button:disabled.btn-stage-locked,
 #fuelActiveSessionContent,
 #tyresActiveSessionContent {
   display: none;
+}
+
+#calcActiveSessionContent.is-active-session-open,
+#fuelActiveSessionContent.is-active-session-open,
+#tyresActiveSessionContent.is-active-session-open {
+  display: block;
 }
 
 /* ============================================================================
@@ -9887,5 +9895,252 @@ button:disabled.btn-stage-locked,
 
 .btn-event-set-live:active {
   transform: translateY(1px);
+}
+
+/* ============================================================================
+   WIDESCREEN TABLET & LAPTOP LANDSCAPE LAYOUT (@media (min-width: 900px) & 960px)
+   ============================================================================ */
+@media (min-width: 900px) {
+  .pit-header,
+  .bottom-tab-bar {
+    width: 100%;
+  }
+
+  .app-shell,
+  .header-inner,
+  .bottom-tab-inner,
+  .mechanic-shell,
+  .crew-main-container {
+    max-width: 1380px;
+    width: 96vw;
+    margin: 0 auto;
+  }
+
+  /* Full-Screen Landscape Mechanic Countdown Overlay */
+  #mechanicIdleOverlay,
+  #mechCountdownScreen,
+  .mech-countdown-overlay {
+    padding: 18px;
+  }
+
+  #mechanicIdleOverlay .mech-countdown-panel,
+  #mechCountdownScreen .mech-countdown-panel,
+  .mech-countdown-panel {
+    width: min(94vw, 1240px);
+    max-width: 1240px;
+    min-height: calc(100dvh - 36px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 28px 32px;
+  }
+
+  .mech-countdown-hero {
+    padding: 28px 24px;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mech-countdown-heading {
+    font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    margin-bottom: 10px;
+  }
+
+  .mech-countdown-clock,
+  #mechCountdownClock {
+    font-size: clamp(54px, 7vw, 96px);
+    line-height: 1.04;
+  }
+
+  .mech-countdown-times-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .mech-countdown-time-card {
+    padding: 20px 18px;
+    gap: 8px;
+  }
+
+  .mech-countdown-time-label {
+    font-size: 0.9rem;
+  }
+
+  .mech-countdown-time-val {
+    font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+  }
+
+  .mech-countdown-time-sub {
+    font-size: 0.85rem;
+  }
+
+  .mech-countdown-tap-cue {
+    padding: 18px 24px;
+    font-size: 1.15rem;
+  }
+
+  /* 2-Column Landscape Mechanic Pre-Race Checklist */
+  #preRaceChecklistContainer,
+  #crewMechanicPage .crew-prerace-checklist-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* Expandable task drawers (1. Tyre Pressures & 4. Fuel Load) span full width when open */
+  #preRaceChecklistContainer > .crew-expandable-task-card.is-drawer-open,
+  #preRaceChecklistContainer > .crew-expandable-task-card:has(.crew-task-drawer-toggle[aria-expanded="true"]),
+  #crewMechanicPage .crew-prerace-checklist-stack > .crew-expandable-task-card.is-drawer-open,
+  #crewMechanicPage .crew-prerace-checklist-stack > .crew-expandable-task-card:has(.crew-task-drawer-toggle[aria-expanded="true"]) {
+    grid-column: 1 / -1;
+  }
+
+  /* In full-width landscape drawer, show 4 tyre corners in 2x2 or 4-col cleanly */
+  .crew-tyre-drawer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Pre-Session Readiness Panel 2-Column Crew + Driver Split on Landscape */
+  .pre-session-readiness-grid {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+}
+
+@media (min-width: 960px) {
+  /* Widescreen 2-Column Card Grids on Main App (#tab-calc, #tab-fuel, #tab-tyres, #tab-log, #tab-fleet) */
+  #tab-calc.active,
+  #tab-fuel.active,
+  #tab-tyres.active,
+  #tab-log.active,
+  #tab-fleet.active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Active session wrappers inside #tab-calc, #tab-fuel, #tab-tyres participate in the 2-column grid */
+  #calcActiveSessionContent.is-active-session-open,
+  #fuelActiveSessionContent.is-active-session-open,
+  #tyresActiveSessionContent.is-active-session-open {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Full-width banners, step navigation, and bottom Pre-Session Readiness panel */
+  #tuneActiveSessionBanner,
+  .tune-active-session-banner,
+  #tuneTopWorkflowCard,
+  #fuelTopPreActionCard,
+  #tyresTopPreActionCard,
+  .top-workflow-action-card,
+  #postTyresStep6TopCard,
+  .calc-step-nav,
+  #preSessionReadinessPanel,
+  .pre-session-readiness-panel,
+  #logBackupExportDrawer,
+  .pit-admin-drawer {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  /* #tab-calc: Locked Baseline Bar (Col 1) alongside Active Step 1 / Step 2 Card (Col 2) */
+  #lockedBaselineBar {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
+  #tab-calc .calc-step-nav {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  #calcStep1View,
+  #calcStep2View {
+    grid-column: 2;
+    margin-bottom: 0;
+  }
+
+  /* Keep Locked Baseline Bar and Step 1 / Step 2 aligned side-by-side in the same row */
+  #lockedBaselineBar {
+    grid-row: 3;
+  }
+
+  #tab-calc .calc-step-nav {
+    grid-row: 2;
+  }
+
+  #calcStep1View,
+  #calcStep2View {
+    grid-row: 3;
+  }
+
+  /* #tab-fuel: Card 1 (Pre-Race Fuel Load) and Card 2 (Weekend Track Scales) side-by-side */
+  #postFuelStep5Card {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  #fuelPreRaceCard1,
+  #fuelPreRaceCard2 {
+    margin-bottom: 0;
+  }
+
+  /* #tab-tyres: Main card spans full width while internal control sections & 2x2 corner matrix use widescreen layout */
+  #tyresActiveSessionContent > .card {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  #tab-tyres .tyre-chassis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* #tab-log: Search panel spans full width, event cards arrange in 2-column grid */
+  #tab-log > .log-search-panel {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  #sessionLogList {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  #sessionLogList > .event-log-card.expanded,
+  #sessionLogList > .previous-sessions-acc-card.expanded,
+  #sessionLogList > .log-empty-state-card {
+    grid-column: 1 / -1;
+  }
+
+  #sessionLogList > .event-log-card,
+  #sessionLogList > .previous-sessions-acc-card {
+    margin-bottom: 0;
+  }
+
+  /* #tab-fleet: 6 top-level accordion cards in a 2-column grid; open accordion spans full width for unclipped tables/pads */
+  #tab-fleet > .fleet-acc-card {
+    margin-bottom: 0;
+  }
+
+  #tab-fleet > .fleet-acc-card.is-open,
+  #tab-fleet > .fleet-acc-card.open {
+    grid-column: 1 / -1;
+  }
 }
 

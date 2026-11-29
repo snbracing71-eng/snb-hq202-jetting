@@ -10033,7 +10033,8 @@
     ['calcActiveSessionContent', 'fuelActiveSessionContent', 'tyresActiveSessionContent'].forEach((wrapId) => {
       const wrapEl = $(wrapId);
       if (wrapEl) {
-        wrapEl.style.display = hasLockedActiveSession ? 'block' : 'none';
+        wrapEl.style.display = hasLockedActiveSession ? '' : 'none';
+        wrapEl.classList.toggle('is-active-session-open', hasLockedActiveSession);
       }
     });
 
@@ -26828,6 +26829,10 @@
     const isCurrentlyOpen = bodyEl.style.display !== 'none';
     const nextOpen = forceOpenOpt !== undefined ? Boolean(forceOpenOpt) : !isCurrentlyOpen;
     bodyEl.style.display = nextOpen ? 'block' : 'none';
+    const parentCard = bodyEl.closest && bodyEl.closest('.crew-expandable-task-card');
+    if (parentCard) {
+      parentCard.classList.toggle('is-drawer-open', nextOpen);
+    }
     const toggleBtn = document.querySelector(`[data-toggle-crew-drawer="${drawerId}"]`);
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
