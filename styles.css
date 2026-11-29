@@ -9690,21 +9690,24 @@ button:disabled.btn-stage-locked,
   margin-bottom: 6px;
 }
 
-.mech-countdown-clock {
+.mech-countdown-clock,
+#mechCountdownClock {
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
-  font-size: clamp(2.75rem, 11vw, 5.4rem);
+  font-size: clamp(68px, 10.5vw, 138px);
   font-weight: 900;
-  line-height: 1.05;
+  line-height: 1.0;
   letter-spacing: 0.03em;
-  color: #ECFDF5;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
   text-shadow:
     0 0 24px rgba(52, 211, 153, 0.38),
     0 4px 10px rgba(0, 0, 0, 0.95);
-  margin: 4px 0 8px;
+  margin: 10px 0 14px;
 }
 
-.mech-countdown-overlay.is-pregrid-window .mech-countdown-clock {
-  color: #FEF3C7;
+.mech-countdown-overlay.is-pregrid-window .mech-countdown-clock,
+.mech-countdown-overlay.is-pregrid-window #mechCountdownClock {
+  color: #FFFFFF;
   text-shadow:
     0 0 26px rgba(245, 158, 11, 0.48),
     0 4px 10px rgba(0, 0, 0, 0.95);
@@ -9796,39 +9799,9 @@ button:disabled.btn-stage-locked,
   letter-spacing: 0.03em;
 }
 
-.mech-countdown-tap-cue {
-  margin-top: 2px;
-  padding: 15px 18px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
-  border: 2px solid #6EE7B7;
-  color: #04130E;
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  box-shadow:
-    0 4px 0 #064E3B,
-    0 10px 22px rgba(16, 185, 129, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
-
-.mech-countdown-tap-cue:hover {
-  filter: brightness(1.06);
-}
-
-.mech-countdown-tap-cue:active {
-  transform: translateY(2px);
-}
-
-.mech-countdown-tap-icon {
-  font-size: 1.25rem;
+.mech-countdown-tap-cue,
+#mechCountdownTapCue {
+  display: none !important;
 }
 
 /* =========================================================
@@ -9952,8 +9925,13 @@ button:disabled.btn-stage-locked,
 
   .mech-countdown-clock,
   #mechCountdownClock {
-    font-size: clamp(54px, 7vw, 96px);
-    line-height: 1.04;
+    font-size: clamp(68px, 10.5vw, 138px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+    margin: 10px 0 14px;
   }
 
   .mech-countdown-times-grid {
@@ -9978,9 +9956,9 @@ button:disabled.btn-stage-locked,
     font-size: 0.85rem;
   }
 
-  .mech-countdown-tap-cue {
-    padding: 18px 24px;
-    font-size: 1.15rem;
+  .mech-countdown-tap-cue,
+  #mechCountdownTapCue {
+    display: none !important;
   }
 
   /* 2-Column Landscape Mechanic Pre-Race Checklist */
