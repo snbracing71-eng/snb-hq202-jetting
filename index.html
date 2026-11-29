@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.29" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.30" />
 </head>
 <body>
   <!-- Sticky Pit-Lane Header -->
@@ -2068,14 +2068,29 @@
                 <span class="field-hint emerald">Saved Local Only</span>
               </div>
               <div class="cloud-sync-key-row">
-                <input
-                  type="password"
-                  id="inputCloudSyncKeyLog"
-                  class="text-input mono cloud-sync-key-input"
-                  placeholder="ghp_... or github_pat_... (gist scope)"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
+                <div style="display: flex; gap: 6px; align-items: stretch; min-width: 0;">
+                  <input
+                    type="password"
+                    id="inputCloudSyncKeyLog"
+                    class="text-input mono cloud-sync-key-input"
+                    style="flex: 1; min-width: 0;"
+                    placeholder="ghp_... or github_pat_... (gist scope)"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-xs"
+                    id="btnToggleSyncKeyLog"
+                    data-toggle-sync-key="Log"
+                    aria-label="Show or Hide Sync Key"
+                    style="flex-shrink: 0; min-width: 54px;"
+                  >
+                    Show
+                  </button>
+                </div>
                 <input
                   type="text"
                   id="inputCloudDeviceLabelLog"
@@ -3006,14 +3021,29 @@
                       <span class="field-hint emerald">Stored Only in This Device&rsquo;s localStorage</span>
                     </div>
                     <div class="cloud-sync-key-row">
-                      <input
-                        type="password"
-                        id="inputCloudSyncKeyFleet"
-                        class="text-input mono cloud-sync-key-input"
-                        placeholder="ghp_... or github_pat_... (gist scope)"
-                        autocomplete="off"
-                        spellcheck="false"
-                      />
+                      <div style="display: flex; gap: 6px; align-items: stretch; min-width: 0;">
+                        <input
+                          type="password"
+                          id="inputCloudSyncKeyFleet"
+                          class="text-input mono cloud-sync-key-input"
+                          style="flex: 1; min-width: 0;"
+                          placeholder="ghp_... or github_pat_... (gist scope)"
+                          autocomplete="off"
+                          autocorrect="off"
+                          autocapitalize="off"
+                          spellcheck="false"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-xs"
+                          id="btnToggleSyncKeyFleet"
+                          data-toggle-sync-key="Fleet"
+                          aria-label="Show or Hide Sync Key"
+                          style="flex-shrink: 0; min-width: 54px;"
+                        >
+                          Show
+                        </button>
+                      </div>
                       <input
                         type="text"
                         id="inputCloudDeviceLabelFleet"
@@ -5648,14 +5678,29 @@
             <span class="field-hint emerald">Local Only</span>
           </div>
           <div class="cloud-sync-key-row">
-            <input
-              type="password"
-              id="inputCloudSyncKeyModal"
-              class="text-input mono cloud-sync-key-input"
-              placeholder="ghp_... or github_pat_... (gist scope)"
-              autocomplete="off"
-              spellcheck="false"
-            />
+            <div style="display: flex; gap: 6px; align-items: stretch; min-width: 0;">
+              <input
+                type="password"
+                id="inputCloudSyncKeyModal"
+                class="text-input mono cloud-sync-key-input"
+                style="flex: 1; min-width: 0;"
+                placeholder="ghp_... or github_pat_... (gist scope)"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button
+                type="button"
+                class="btn btn-secondary btn-xs"
+                id="btnToggleSyncKeyModal"
+                data-toggle-sync-key="Modal"
+                aria-label="Show or Hide Sync Key"
+                style="flex-shrink: 0; min-width: 54px;"
+              >
+                Show
+              </button>
+            </div>
             <input
               type="text"
               id="inputCloudDeviceLabelModal"
@@ -5997,6 +6042,6 @@
   <!-- Toast Banner -->
   <div id="pitToast" class="pit-toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1.0.29"></script>
+  <script src="./app.js?v=1.0.30"></script>
 </body>
 </html>

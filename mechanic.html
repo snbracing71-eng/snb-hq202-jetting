@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest-mech.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.29" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.30" />
 </head>
 <body class="crew-page-body">
   <!-- Sticky 3D Brushed-Metal AgerPro Header -->
@@ -113,14 +113,29 @@
         <button type="button" class="btn btn-secondary btn-xs" id="btnCloseMechCloudDrawer">&#10005; Close</button>
       </div>
       <div class="cloud-sync-key-row" style="margin-bottom: 10px;">
-        <input
-          type="password"
-          id="inputCloudSyncKeyMech"
-          class="text-input mono crew-touch-input"
-          placeholder="ghp_... or github_pat_... (gist scope)"
-          autocomplete="off"
-          spellcheck="false"
-        />
+        <div style="display: flex; gap: 6px; align-items: stretch; min-width: 0;">
+          <input
+            type="password"
+            id="inputCloudSyncKeyMech"
+            class="text-input mono crew-touch-input"
+            style="flex: 1; min-width: 0;"
+            placeholder="ghp_... or github_pat_... (gist scope)"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button
+            type="button"
+            class="btn btn-secondary crew-touch-mini-btn"
+            id="btnToggleSyncKeyMech"
+            data-toggle-sync-key="Mech"
+            aria-label="Show or Hide Sync Key"
+            style="flex-shrink: 0; min-width: 64px;"
+          >
+            Show
+          </button>
+        </div>
         <input
           type="text"
           id="inputCloudDeviceLabelMech"
@@ -129,12 +144,18 @@
           autocomplete="off"
         />
       </div>
-      <div class="form-grid-2" style="gap: 8px;">
+      <div class="form-grid-2" style="gap: 8px; margin-bottom: 8px;">
         <button type="button" class="btn btn-confirm crew-touch-mini-btn" id="btnSaveConnectCloudMech">
           Save &amp; Pull Active Event
         </button>
         <button type="button" class="btn btn-amber-outline crew-touch-mini-btn" id="btnPullCloudMech">
           &#11015; Pull Latest from Cloud
+        </button>
+      </div>
+      <div class="cloud-sync-meta-bar">
+        <div class="cloud-sync-meta-text mono" id="outCloudLastSyncedMech">Last Synced: Never (Local Only)</div>
+        <button type="button" class="btn btn-danger btn-xs" id="btnDisconnectCloudMech">
+          Disconnect
         </button>
       </div>
     </section>
@@ -935,6 +956,6 @@
 
   <div id="pitToast" class="pit-toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1.0.29"></script>
+  <script src="./app.js?v=1.0.30"></script>
 </body>
 </html>

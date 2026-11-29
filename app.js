@@ -7987,6 +7987,11 @@
     };
   }
 
+  function sanitizeCloudSyncToken(rawToken) {
+    const cleanToken = String(rawToken || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
+    return cleanToken.replace(/[^\x21-\x7E]/g, '');
+  }
+
   function loadCloudConfig() {
     try {
       const raw = localStorage.getItem(CLOUD_CFG_STORAGE_KEY);
@@ -7994,7 +7999,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
           return {
-            syncKey: typeof parsed.syncKey === 'string' ? parsed.syncKey.trim() : '',
+            syncKey: typeof parsed.syncKey === 'string' ? sanitizeCloudSyncToken(parsed.syncKey) : '',
             gistId: typeof parsed.gistId === 'string' ? parsed.gistId.trim() : '',
             lastSyncedAt:
               Number.isFinite(Number(parsed.lastSyncedAt)) && Number(parsed.lastSyncedAt) > 0
@@ -8015,11 +8020,16 @@
 
   function saveCloudConfig(patch = null) {
     if (patch && typeof patch === 'object') {
+      const nextPatch = { ...patch };
+      if (Object.prototype.hasOwnProperty.call(nextPatch, 'syncKey')) {
+        nextPatch.syncKey = sanitizeCloudSyncToken(nextPatch.syncKey);
+      }
       cloudCfg = {
         ...cloudCfg,
-        ...patch
+        ...nextPatch
       };
     }
+    cloudCfg.syncKey = sanitizeCloudSyncToken(cloudCfg.syncKey);
     try {
       localStorage.setItem(CLOUD_CFG_STORAGE_KEY, JSON.stringify(cloudCfg));
     } catch (err) {
@@ -8047,10 +8057,11 @@
     }
   }
 
-  function getCloudHeaders(syncKey) {
+  function getCloudHeaders(rawToken) {
+    const cleanToken = sanitizeCloudSyncToken(rawToken);
     return {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${syncKey}`,
+      Authorization: `Bearer ${cleanToken}`,
       'Content-Type': 'application/json'
     };
   }
@@ -8479,21 +8490,21 @@
     if ($('modalCloudGistIdLabel')) $('modalCloudGistIdLabel').textContent = gistLabelText;
 
     const lastSyncedFormatted = formatCloudTimestamp(cfg.lastSyncedAt);
-    ['outCloudLastSyncedLog', 'outCloudLastSyncedFleet', 'outCloudLastSyncedModal'].forEach((id) => {
+    ['outCloudLastSyncedLog', 'outCloudLastSyncedFleet', 'outCloudLastSyncedModal', 'outCloudLastSyncedMech'].forEach((id) => {
       const el = $(id);
-      if (el) el.textContent = lastSyncedFormatted;
+      if (el) el.textContent = `Last Synced: ${lastSyncedFormatted}`;
     });
 
     // Populate inputs unless currently focused by user typing
-    const keyInputs = ['inputCloudSyncKeyLog', 'inputCloudSyncKeyFleet', 'inputCloudSyncKeyModal'];
+    const keyInputs = ['inputCloudSyncKeyLog', 'inputCloudSyncKeyFleet', 'inputCloudSyncKeyModal', 'inputCloudSyncKeyMech'];
     keyInputs.forEach((id) => {
       const el = $(id);
       if (el && document.activeElement !== el) {
-        el.value = cfg.syncKey || '';
+        el.value = sanitizeCloudSyncToken(cfg.syncKey) || '';
       }
     });
 
-    const labelInputs = ['inputCloudDeviceLabelLog', 'inputCloudDeviceLabelFleet', 'inputCloudDeviceLabelModal'];
+    const labelInputs = ['inputCloudDeviceLabelLog', 'inputCloudDeviceLabelFleet', 'inputCloudDeviceLabelModal', 'inputCloudDeviceLabelMech'];
     labelInputs.forEach((id) => {
       const el = $(id);
       if (el && document.activeElement !== el) {
@@ -8502,7 +8513,18 @@
     });
   }
 
+  function resetSyncKeyInputsToPassword(onlySuffix = null) {
+    const suffixes = onlySuffix ? [onlySuffix] : ['Log', 'Fleet', 'Modal', 'Mech'];
+    suffixes.forEach((suffix) => {
+      const inp = $(`inputCloudSyncKey${suffix}`);
+      const btn = $(`btnToggleSyncKey${suffix}`);
+      if (inp) inp.type = 'password';
+      if (btn) btn.textContent = 'Show';
+    });
+  }
+
   function openCloudSyncModal() {
+    resetSyncKeyInputsToPassword('Modal');
     renderCloudSyncUi();
     const modal = $('modalCloudSync');
     if (modal) modal.classList.add('open');
@@ -8511,22 +8533,30 @@
   async function saveAndConnectCloudDevice(suffix) {
     const keyInput = $(`inputCloudSyncKey${suffix}`);
     const labelInput = $(`inputCloudDeviceLabel${suffix}`);
-    const rawKey = keyInput ? String(keyInput.value || '').trim() : '';
+    const rawToken = keyInput ? keyInput.value : '';
+    const cleanToken = String(rawToken || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
+    const sanitizedKey = sanitizeCloudSyncToken(cleanToken);
     const rawLabel = labelInput ? String(labelInput.value || '').trim() : '';
 
-    if (!rawKey) {
+    if (keyInput) {
+      keyInput.value = sanitizedKey;
+    }
+
+    if (!sanitizedKey) {
       if (typeof showToast === 'function') {
         showToast('Please paste a GitHub Personal Access Token (gist scope)');
       }
       return;
     }
 
-    const keyChanged = rawKey !== cloudCfg.syncKey;
+    const keyChanged = sanitizedKey !== cloudCfg.syncKey;
+    ui.cloudSyncLastError = '';
     saveCloudConfig({
-      syncKey: rawKey,
+      syncKey: sanitizedKey,
       deviceLabel: rawLabel || cloudCfg.deviceLabel || '',
       gistId: keyChanged ? '' : cloudCfg.gistId,
-      lastSyncedAt: keyChanged ? null : cloudCfg.lastSyncedAt
+      lastSyncedAt: keyChanged ? null : cloudCfg.lastSyncedAt,
+      pendingPush: keyChanged ? false : cloudCfg.pendingPush
     });
 
     if (typeof showToast === 'function') {
@@ -8558,6 +8588,11 @@
     try {
       localStorage.removeItem(CLOUD_CFG_STORAGE_KEY);
     } catch (_) {}
+    ['Log', 'Fleet', 'Modal', 'Mech'].forEach((suffix) => {
+      const inp = $(`inputCloudSyncKey${suffix}`);
+      if (inp) inp.value = '';
+    });
+    resetSyncKeyInputsToPassword();
     renderCloudSyncUi();
     if (typeof showToast === 'function') {
       showToast('Disconnected Cloud Sync on this device (local data preserved)');
@@ -23948,6 +23983,9 @@
       $(id) ||
       (id === 'modalPostRaceAfr' ? $('modalPostSessionTune') : id === 'modalPostSessionTune' ? $('modalPostRaceAfr') : null);
     if (m) m.classList.remove('open');
+    if (id === 'modalCloudSync') {
+      resetSyncKeyInputsToPassword('Modal');
+    }
   }
 
   function readOptionalAfr(id) {
@@ -30312,7 +30350,12 @@
     // Close modal on backdrop click
     document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.remove('open');
+        if (e.target === backdrop) {
+          backdrop.classList.remove('open');
+          if (backdrop.id === 'modalCloudSync') {
+            resetSyncKeyInputsToPassword('Modal');
+          }
+        }
       });
     });
 
@@ -30324,12 +30367,13 @@
           if (drawer) {
             const isHidden = drawer.style.display === 'none' || !drawer.style.display;
             drawer.style.display = isHidden ? 'block' : 'none';
+            resetSyncKeyInputsToPassword('Mech');
             const cfg = loadCloudConfig();
-            if ($('inputCloudSyncKeyMech') && cfg.syncKey) {
-              $('inputCloudSyncKeyMech').value = cfg.syncKey;
+            if ($('inputCloudSyncKeyMech')) {
+              $('inputCloudSyncKeyMech').value = sanitizeCloudSyncToken(cfg.syncKey);
             }
-            if ($('inputCloudDeviceLabelMech') && cfg.deviceLabel) {
-              $('inputCloudDeviceLabelMech').value = cfg.deviceLabel;
+            if ($('inputCloudDeviceLabelMech')) {
+              $('inputCloudDeviceLabelMech').value = cfg.deviceLabel || '';
             }
           }
           return;
@@ -30340,11 +30384,31 @@
 
     if ($('btnCloseMechCloudDrawer')) {
       $('btnCloseMechCloudDrawer').addEventListener('click', () => {
+        resetSyncKeyInputsToPassword('Mech');
         if ($('mechCloudSyncDrawer')) $('mechCloudSyncDrawer').style.display = 'none';
       });
     }
 
     ['Log', 'Fleet', 'Modal', 'Mech'].forEach((suffix) => {
+      const btnToggleKey = $(`btnToggleSyncKey${suffix}`);
+      const inpKey = $(`inputCloudSyncKey${suffix}`);
+      if (btnToggleKey && inpKey) {
+        btnToggleKey.addEventListener('click', () => {
+          const isPassword = inpKey.type === 'password';
+          inpKey.type = isPassword ? 'text' : 'password';
+          btnToggleKey.textContent = isPassword ? 'Hide' : 'Show';
+        });
+      }
+      if (inpKey) {
+        inpKey.addEventListener('paste', () => {
+          setTimeout(() => {
+            inpKey.value = sanitizeCloudSyncToken(inpKey.value);
+          }, 0);
+        });
+        inpKey.addEventListener('blur', () => {
+          inpKey.value = sanitizeCloudSyncToken(inpKey.value);
+        });
+      }
       const btnSave = $(`btnSaveConnectCloud${suffix}`);
       if (btnSave) {
         btnSave.addEventListener('click', () => {
