@@ -5557,7 +5557,11 @@
   /* ------------------------------------------------------------------------
      2. APPLICATION STATE & PERSISTENCE
      ------------------------------------------------------------------------ */
+  let didRestoreSandownP1_20261205 = false;
+
   function hydrateState(candidate) {
+    candidate.migrations =
+      candidate.migrations && typeof candidate.migrations === 'object' ? { ...candidate.migrations } : {};
     const defaultCarbies = createDefaultCarbies();
     const defaultJets = createDefaultJets();
     const defaultEmulsions = createDefaultEmulsions();
@@ -6900,16 +6904,27 @@
         !s.tunePreLocked &&
         !s.tunePostLocked &&
         !s.tyresPostLocked;
+      const isAwaitingPostTune =
+        s.status !== 'completed' &&
+        s.completed !== true &&
+        !s.postRaceCompleted &&
+        !s.tunePostLocked &&
+        !s.tyresPostLocked;
       const aWot = isUnrunPendingSess
         ? null
-        : s.afrWot !== null && s.afrWot !== undefined && Number.isFinite(Number(s.afrWot))
+        : s.afrWot !== null && s.afrWot !== undefined && s.afrWot !== '' && Number.isFinite(Number(s.afrWot))
         ? Number(Number(s.afrWot).toFixed(2))
+        : isAwaitingPostTune && s.afrWot === null
+        ? null
         : 12.80;
       let a55 = normalizeOptionalAfr(s.afr5500);
       if (a55 === null && s.afr5500 === undefined && a50 !== null && aWot !== null && String(s.id || '').startsWith('calder_')) {
         a55 = Number(((a50 + aWot) / 2).toFixed(2));
       }
-      const peakRpm = Number.isFinite(Number(s.peakRpm)) ? Math.round(Number(s.peakRpm)) : 5900;
+      const peakRpm =
+        s.peakRpm !== null && s.peakRpm !== undefined && s.peakRpm !== '' && Number.isFinite(Number(s.peakRpm)) && Number(s.peakRpm) > 0
+          ? Math.round(Number(s.peakRpm))
+          : 5900;
       const waterTempC = normalizeOptionalWaterTemp(s.waterTempC);
       const fuelTempC = Number.isFinite(Number(s.fuelTempC)) ? Number(Number(s.fuelTempC).toFixed(1)) : 20.0;
 
@@ -7137,6 +7152,7 @@
         ...s,
         status: resolvedStatus,
         completed: isCompletedBool,
+        verified: s.verified !== undefined ? Boolean(s.verified) : isCompletedBool,
         venue,
         sessionDateIso,
         sessionIsoDate,
@@ -7755,6 +7771,281 @@
       }
     }
 
+    // One-time idempotent restore of deleted Practice 1 (P1) in Sandown Summer Enduro (5–6 Dec 2026)
+    if (!candidate.migrations.restoredSandownP1_20261205) {
+      const sandownEvt = Array.isArray(candidate.events)
+        ? candidate.events.find(
+            (e) =>
+              e &&
+              (e.id === SANDOWN_DEC2026_HQ_EVENT_ID ||
+                (!e.locked &&
+                  normalizeVenueName(e.venue) === SANDOWN_DEC2026_HQ_VENUE &&
+                  (String(e.eventDate || '').includes('2026-12-05') ||
+                    String(e.eventDate || '').includes('2026-12-06') ||
+                    /sandown\s+summer\s+enduro/i.test(String(e.eventTitle || '')))))
+          )
+        : null;
+
+      if (sandownEvt) {
+        if (!Array.isArray(sandownEvt.sessions)) {
+          sandownEvt.sessions = [];
+        }
+        const hasPractice1 = sandownEvt.sessions.some(
+          (es) =>
+            es &&
+            (es.id === 'sess_sandown_dec2026_hq_p1' ||
+              String(es.sessionName || '').trim().toLowerCase() === 'practice 1')
+        );
+
+        if (!hasPractice1) {
+          // Demote any other uncompleted 'active' session in this event back to 'pending' without touching completed sessions
+          sandownEvt.sessions.forEach((es) => {
+            if (!es) return;
+            if (es.status === 'active' && !es.completed && !es.postRaceCompleted && !es.tyresPostLocked) {
+              es.status = 'pending';
+            }
+          });
+
+          const prevBase = candidate.baseline || createDefaultBaseline();
+          const burnRate = DEFAULT_TRACK_BURN_L[SANDOWN_DEC2026_HQ_VENUE] || 1.75;
+          const fuelSgVal = Number.isFinite(Number(prevBase.fuelSg)) ? Number(prevBase.fuelSg) : 0.740;
+          const fuelPsiVal = Number.isFinite(Number(prevBase.fuelPsi)) ? Number(prevBase.fuelPsi) : 4.3;
+          const scaleWtVal =
+            candidate.chassis && Number.isFinite(Number(candidate.chassis.scaleCheckKg)) && Number(candidate.chassis.scaleCheckKg) > 500
+              ? Number(candidate.chassis.scaleCheckKg)
+              : 1376.0;
+          const fuelFloorVal =
+            candidate.chassis && Number.isFinite(Number(candidate.chassis.fuelFloorL))
+              ? Number(candidate.chassis.fuelFloorL)
+              : 12.0;
+          const manifoldIdVal = candidate.activeManifoldId || prevBase.manifoldId || 'MAN_F';
+          const exhaustIdVal = candidate.activeExhaustId || prevBase.exhaustId || 'Macca';
+          const mountedShocksSnap =
+            candidate.mountedShocks && typeof candidate.mountedShocks === 'object'
+              ? { ...candidate.mountedShocks }
+              : { ...DEFAULT_MOUNTED_SHOCKS };
+          const mountedSpringsSnap =
+            candidate.mountedSprings && typeof candidate.mountedSprings === 'object'
+              ? { ...candidate.mountedSprings }
+              : { ...DEFAULT_MOUNTED_SPRINGS };
+          const p1Spacers = { RL: 0, RR: 20 };
+
+          const rawP1 = {
+            id: 'sess_sandown_dec2026_hq_p1',
+            orderIndex: 1,
+            eventId: sandownEvt.id,
+            eventTitle: sandownEvt.eventTitle || SANDOWN_DEC2026_HQ_TITLE,
+            eventLocked: false,
+            status: 'active',
+            completed: false,
+            verified: false,
+            preRaceCompleted: false,
+            postRaceCompleted: false,
+            preRaceCompletedAt: '',
+            venue: SANDOWN_DEC2026_HQ_VENUE,
+            date: '2026-12-05',
+            sessionDateIso: '2026-12-05',
+            sessionIsoDate: '2026-12-05',
+            sessionDate: '5 Dec 2026',
+            sessionName: 'Practice 1',
+            scheduledDay: 'Sat 5 Dec 2026',
+            scheduledTime: '1:55 PM',
+            durationMin: 15,
+            timestamp: 'Sat 5 Dec 2026 • 1:55 PM',
+            carbyId: 'DME1',
+            emulsionId: 'E5_DME',
+            manifoldId: manifoldIdVal,
+            exhaustId: exhaustIdVal,
+            jetId: 'mm_188',
+            jetLabel: '1.88 mm',
+            jetMm: 1.88,
+            rad: 89.8,
+            fuelSg: fuelSgVal,
+            fuelTempC: 20.0,
+            timing: 34.0,
+            staticTiming: 15.0,
+            fuelPsi: fuelPsiVal,
+            waterTempC: null,
+            trackTempC: null,
+            estRunMin: 15,
+            isStoneColdSession: true,
+            afr3500: null,
+            afr4000: null,
+            afr4500: null,
+            afr5000: null,
+            afr5500: null,
+            afrWot: null,
+            peakRpm: 5900,
+            bestLapStr: null,
+            bestLapSec: null,
+            bestLapNum: null,
+            finishPos: null,
+            isNewTrackPb: false,
+            afrStatus: 'estimated',
+            litresToPourL: 20.0,
+            startingFuelReqL: 20.0,
+            expectedBurnL: Number((10 * burnRate).toFixed(1)),
+            fuelFloorL: fuelFloorVal,
+            fuelInL: 20.0,
+            fuelOutL: null,
+            fuelUsedL: null,
+            racedLaps: null,
+            measuredBurnLPerLap: burnRate,
+            scaleWeightKg: scaleWtVal,
+            postRaceEstKg: null,
+            tyreHotTarget: 40.0,
+            hotTargetFront: 40.0,
+            hotTargetRear: 44.0,
+            tyreCondition: 'dry',
+            tyres: {
+              FL: { tyreId: 'KB4', targetHot: 40.0, cold: 32.0, hot: null, build: null, diff: null, nextCold: 32.0, pyro: null },
+              FR: { tyreId: 'KB6', targetHot: 40.0, cold: 31.0, hot: null, build: null, diff: null, nextCold: 31.0, pyro: null },
+              RL: { tyreId: 'KB5', targetHot: 44.0, cold: 36.0, hot: null, build: null, diff: null, nextCold: 36.0, pyro: null },
+              RR: { tyreId: 'KB3', targetHot: 44.0, cold: 35.0, hot: null, build: null, diff: null, nextCold: 35.0, pyro: null }
+            },
+            shocks: mountedShocksSnap,
+            springs: mountedSpringsSnap,
+            spacers: p1Spacers,
+            spacerNote: formatRearSpacerNote(p1Spacers),
+            handlingTags: [],
+            brakeTemps: { FL: null, FR: null, RL: null, RR: null },
+            brakeBiasTag: null,
+            tunePreLocked: true,
+            fuelPreLocked: true,
+            tyresPreLocked: true,
+            tunePostLocked: false,
+            fuelPostLocked: false,
+            tyresPostLocked: false,
+            workflowStep: 4,
+            preRaceNotes: '',
+            postRaceNotes: '',
+            notes: '',
+            mechanicNotes: '',
+            preRaceChecklist: null,
+            preRaceTyreAdjustments: null,
+            preRaceFuelAdjustment: null,
+            preRaceTyreAction: null,
+            driverPreSessionChecklist: null,
+            mechanicUpdatedAt: ''
+          };
+
+          const restoredP1 = hydrateSingleSession(rawP1, SANDOWN_DEC2026_HQ_VENUE, '2026-12-05');
+          restoredP1.verified = false;
+          restoredP1.afrStatus = 'estimated';
+          restoredP1.afrWot = null;
+          restoredP1.workflowStep = 4;
+
+          sandownEvt.sessions.unshift(restoredP1);
+          sandownEvt.sessions = sortSessionsDesc(sandownEvt.sessions);
+
+          // Sync active event & session selection to Practice 1
+          candidate.activeEventId = sandownEvt.id;
+          candidate.activeSessionId = restoredP1.id;
+          candidate.awaitingPostRaceId = restoredP1.id;
+
+          // Sync baseline to P1 (1.880 mm, 89.8% RAD, 1 DME / #5-DME, 34.0° timing)
+          candidate.baseline = {
+            ...prevBase,
+            venue: SANDOWN_DEC2026_HQ_VENUE,
+            sessionDateIso: '2026-12-05',
+            sessionIsoDate: '2026-12-05',
+            sessionDate: '5 Dec 2026',
+            sessionName: 'Practice 1',
+            carbyId: 'DME1',
+            emulsionId: 'E5_DME',
+            manifoldId: manifoldIdVal,
+            exhaustId: exhaustIdVal,
+            jetId: 'mm_188',
+            jetLabel: '1.88 mm',
+            jetMm: 1.88,
+            rad: 89.8,
+            fuelSg: fuelSgVal,
+            wotAfr:
+              prevBase.wotAfr !== null && prevBase.wotAfr !== undefined && Number.isFinite(Number(prevBase.wotAfr))
+                ? Number(prevBase.wotAfr)
+                : 12.75,
+            peakRpm:
+              prevBase.peakRpm !== null && prevBase.peakRpm !== undefined && Number.isFinite(Number(prevBase.peakRpm)) && Number(prevBase.peakRpm) > 0
+                ? Math.round(Number(prevBase.peakRpm))
+                : 5900,
+            afrStatus: 'estimated',
+            verified: false,
+            weatherOnly: false,
+            timing: 34.0,
+            staticTiming: 15.0,
+            fuelPsi: fuelPsiVal,
+            waterTempC: null,
+            linkedSessionId: restoredP1.id
+          };
+
+          // Sync 1 DME fitted jet (1.88 mm) & Tactix Box jet location without touching other carbies/jets
+          if (Array.isArray(candidate.carbies)) {
+            candidate.carbies.forEach((c) => {
+              if (!c) return;
+              if (c.id === 'DME1') {
+                c.onCar = true;
+                c.fittedJetMm = 1.88;
+                c.fittedJetId = 'mm_188';
+                c.emulsionId = 'E5_DME';
+              } else {
+                c.onCar = false;
+              }
+            });
+          }
+          if (Array.isArray(candidate.jets)) {
+            candidate.jets.forEach((j) => {
+              if (!j) return;
+              const is188 = j.id === 'mm_188' || Math.abs(Number(j.mm) - 1.88) < 0.002;
+              if (is188) {
+                j.location = 'DME1';
+                j.inBox = true;
+                j.inToolbox = true;
+                j.label = formatJetOptionLabel(j);
+              } else if (String(j.location || '').toUpperCase() === 'DME1') {
+                j.location = 'BOX';
+                j.inBox = true;
+                j.inToolbox = true;
+                j.label = formatJetOptionLabel(j);
+              }
+            });
+          }
+
+          // Sync Rear Spacers & live Tyres / Springs panel to P1
+          candidate.mountedSpacers = { RL: 0, RR: 20 };
+          if (candidate.chassis && typeof candidate.chassis === 'object') {
+            candidate.chassis.tyreCondition = 'dry';
+            candidate.chassis.tyreHotTarget = 40.0;
+            candidate.chassis.hotTargetFront = 40.0;
+            candidate.chassis.hotTargetRear = 44.0;
+            candidate.chassis.savedDryHotTargetFront = 40.0;
+            candidate.chassis.savedDryHotTargetRear = 44.0;
+            candidate.chassis.mountedTyres = { FL: 'KB4', FR: 'KB6', RL: 'KB5', RR: 'KB3' };
+            candidate.chassis.coldTyres = { FL: 32.0, FR: 31.0, RL: 36.0, RR: 35.0 };
+            candidate.chassis.targetHotTyres = { FL: 40.0, FR: 40.0, RL: 44.0, RR: 44.0 };
+            candidate.chassis.hotTyres = { FL: null, FR: null, RL: null, RR: null };
+            candidate.chassis.pumpBeforeL = 20.0;
+            if (
+              candidate.chassis.trackProfiles &&
+              candidate.chassis.trackProfiles[SANDOWN_DEC2026_HQ_VENUE] &&
+              typeof candidate.chassis.trackProfiles[SANDOWN_DEC2026_HQ_VENUE] === 'object'
+            ) {
+              candidate.chassis.trackProfiles[SANDOWN_DEC2026_HQ_VENUE].coldTyres = {
+                FL: 32.0,
+                FR: 31.0,
+                RL: 36.0,
+                RR: 35.0
+              };
+            }
+          }
+
+          candidate.events = sortEventsDesc(candidate.events, candidate.activeEventId);
+          candidate.sessions = flattenEventsToSessions(candidate.events);
+          didRestoreSandownP1_20261205 = true;
+        }
+      }
+      candidate.migrations.restoredSandownP1_20261205 = true;
+    }
+
     // Enforce default Target AFR 12.75 if previously saved >= 12.85 / >= 12.95 or missing
     const rawTargetAfr = Number(candidate.targetAfr);
     candidate.targetAfr =
@@ -7835,6 +8126,7 @@
     tactixJetBoxV2: true,
     sandownDec2026CwSeededV1: true,
     sandownDec2026P1PreloadV1: true,
+    migrations: {},
     lastModifiedAt: 0,
     activeEventId: null,
     activeSessionId: null,
@@ -8152,13 +8444,19 @@
       Number.isFinite(Number(remoteData.lastModifiedAt)) && Number(remoteData.lastModifiedAt) > 0
         ? Math.round(Number(remoteData.lastModifiedAt))
         : Date.now();
+    didRestoreSandownP1_20261205 = false;
     state = hydrateState(remoteData);
-    state.lastModifiedAt = remoteTs;
-    saveState({ skipTimestamp: true, skipCloudPush: true });
-    saveCloudConfig({
-      lastSyncedAt: Date.now(),
-      pendingPush: false
-    });
+    if (didRestoreSandownP1_20261205) {
+      didRestoreSandownP1_20261205 = false;
+      saveState();
+    } else {
+      state.lastModifiedAt = remoteTs;
+      saveState({ skipTimestamp: true, skipCloudPush: true });
+      saveCloudConfig({
+        lastSyncedAt: Date.now(),
+        pendingPush: false
+      });
+    }
     try {
       if ($('inputTargetAfr')) {
         const bootTarget =
@@ -8169,6 +8467,7 @@
       }
       renderDynoRpmFormInputs();
       syncSessionSelectFromBaseline();
+      syncActiveSessionTuneInputs();
       hydrateFuelAndTyreInputs();
       hydrateCornerWeightInputs();
       hydrateBrakesFleetInputs();
@@ -9586,19 +9885,30 @@
       $('inputTrackBurnLPerLap').value = Number(prof.burnLPerLap).toFixed(2);
     }
 
-    const condition = (state.chassis && state.chassis.tyreCondition) || 'dry';
+    const activeSessForTyres = typeof getActiveSession === 'function' ? getActiveSession() : null;
+    const hasLockedSessionTyres = Boolean(
+      activeSessForTyres && activeSessForTyres.tyresPreLocked && activeSessForTyres.tyres
+    );
+
+    const condition = hasLockedSessionTyres
+      ? activeSessForTyres.tyreCondition === 'wet'
+        ? 'wet'
+        : 'dry'
+      : (state.chassis && state.chassis.tyreCondition) || 'dry';
     const presetKey = (state.chassis && state.chassis.wetPreset) || 'light';
     const dir = getTrackDirection(venue);
     const wetStagger = computeWetColdStagger(presetKey, dir);
     const dryAiStagger = computeDryAiColdStagger(dir);
-    const frontHotTarget =
-      condition === 'wet'
-        ? wetStagger.hotTargetFront
-        : readNum('inputTyreHotTargetFront', (state.chassis && state.chassis.hotTargetFront) || 40.0);
-    const rearHotTarget =
-      condition === 'wet'
-        ? wetStagger.hotTargetRear
-        : readNum('inputTyreHotTargetRear', (state.chassis && state.chassis.hotTargetRear) || 43.0);
+    const frontHotTarget = hasLockedSessionTyres && Number.isFinite(Number(activeSessForTyres.hotTargetFront))
+      ? Number(activeSessForTyres.hotTargetFront)
+      : condition === 'wet'
+      ? wetStagger.hotTargetFront
+      : readNum('inputTyreHotTargetFront', (state.chassis && state.chassis.hotTargetFront) || 40.0);
+    const rearHotTarget = hasLockedSessionTyres && Number.isFinite(Number(activeSessForTyres.hotTargetRear))
+      ? Number(activeSessForTyres.hotTargetRear)
+      : condition === 'wet'
+      ? wetStagger.hotTargetRear
+      : readNum('inputTyreHotTargetRear', (state.chassis && state.chassis.hotTargetRear) || 43.0);
 
     if ($('inputTyreHotTargetFront')) {
       $('inputTyreHotTargetFront').value = frontHotTarget.toFixed(1);
@@ -9623,6 +9933,26 @@
     }
 
     ['FL', 'FR', 'RL', 'RR'].forEach((c) => {
+      const lockedCorner = hasLockedSessionTyres ? activeSessForTyres.tyres[c] : null;
+      const lockedColdVal =
+        lockedCorner &&
+        lockedCorner.cold !== null &&
+        lockedCorner.cold !== undefined &&
+        Number.isFinite(Number(lockedCorner.cold)) &&
+        Number(lockedCorner.cold) > 0
+          ? Number(Number(lockedCorner.cold).toFixed(1))
+          : null;
+      if (hasLockedSessionTyres && lockedColdVal !== null) {
+        if (targetColdMap) targetColdMap[c] = lockedColdVal;
+        if (state.chassis && state.chassis.coldTyres) {
+          state.chassis.coldTyres[c] = lockedColdVal;
+        }
+        const coldEl = $(`inputColdPsi_${c}`);
+        if (coldEl) {
+          coldEl.value = lockedColdVal.toFixed(1);
+        }
+        return;
+      }
       const cStat = tyreStats.corners[c];
       const fallbackCold = condition === 'wet' ? wetStagger[c] : dryAiStagger[c];
       const coldVal =
@@ -9904,6 +10234,46 @@
 
   function syncSessionSelectFromBaseline() {
     syncTrackAndDateFromBaseline();
+  }
+
+  function syncActiveSessionTuneInputs() {
+    const activeSess = getActiveSession();
+    const base = (state && state.baseline) || null;
+    const radVal =
+      activeSess && Number.isFinite(Number(activeSess.rad))
+        ? Number(activeSess.rad)
+        : base && Number.isFinite(Number(base.rad))
+        ? Number(base.rad)
+        : null;
+    if ($('inputRadPct') && radVal !== null) {
+      $('inputRadPct').value = radVal.toFixed(1);
+    }
+    const timingVal =
+      activeSess && Number.isFinite(Number(activeSess.timing))
+        ? Number(activeSess.timing)
+        : base && Number.isFinite(Number(base.timing))
+        ? Number(base.timing)
+        : null;
+    if ($('inputTotalTiming') && timingVal !== null) {
+      $('inputTotalTiming').value = timingVal.toFixed(1);
+    }
+    const sgVal =
+      activeSess && Number.isFinite(Number(activeSess.fuelSg))
+        ? Number(activeSess.fuelSg)
+        : base && Number.isFinite(Number(base.fuelSg))
+        ? Number(base.fuelSg)
+        : null;
+    if ($('inputFuelSg') && sgVal !== null) {
+      $('inputFuelSg').value = sgVal.toFixed(3);
+    }
+    const carbyId = (activeSess && activeSess.carbyId) || (base && base.carbyId) || null;
+    if ($('selectCalcCarby') && carbyId) {
+      $('selectCalcCarby').value = carbyId;
+    }
+    const emId = (activeSess && activeSess.emulsionId) || (base && base.emulsionId) || null;
+    if ($('selectCalcEmulsion') && emId) {
+      $('selectCalcEmulsion').value = emId;
+    }
   }
 
   function buildCarriedForwardBaselineSummaryParts(venueName) {
@@ -20056,7 +20426,7 @@
           <div class="num-stepper">
             <button type="button" class="stepper-btn" data-stepper-target="inlineAfr_${escapeHtml(s.id)}_Wot" data-step="-0.05" aria-label="Decrease WOT Collector AFR">&minus;</button>
             <div class="num-input-wrap">
-              <input type="number" id="inlineAfr_${escapeHtml(s.id)}_Wot" class="num-input" value="${Number(s.afrWot).toFixed(2)}" min="10.00" max="16.00" step="0.05" />
+              <input type="number" id="inlineAfr_${escapeHtml(s.id)}_Wot" class="num-input" value="${s.afrWot !== null && s.afrWot !== undefined && Number.isFinite(Number(s.afrWot)) ? Number(s.afrWot).toFixed(2) : ''}" placeholder="&mdash;" min="10.00" max="16.00" step="0.05" />
               <span class="num-unit-badge">AFR</span>
             </div>
             <button type="button" class="stepper-btn" data-stepper-target="inlineAfr_${escapeHtml(s.id)}_Wot" data-step="0.05" aria-label="Increase WOT Collector AFR">+</button>
@@ -20367,10 +20737,10 @@
         a45 !== null ? a45.toFixed(2) : '',
         a50 !== null ? a50.toFixed(2) : '',
         a55 !== null ? a55.toFixed(2) : '',
-        Number(s.afrWot).toFixed(2),
+        s.afrWot !== null && s.afrWot !== undefined && Number.isFinite(Number(s.afrWot)) ? Number(s.afrWot).toFixed(2) : '',
         String(peakRpmVal),
         s.afrStatus === 'estimated' ? 'ESTIMATED' : 'VERIFIED',
-        (Number(s.afrWot) + END_CYL_LEAN_OFFSET).toFixed(2),
+        s.afrWot !== null && s.afrWot !== undefined && Number.isFinite(Number(s.afrWot)) ? (Number(s.afrWot) + END_CYL_LEAN_OFFSET).toFixed(2) : '',
         fmtOptDec(s.litresToPourL, 1),
         fmtOptDec(s.startingFuelReqL, 1),
         fmtOptDec(s.fuelInL, 1),
@@ -23837,8 +24207,12 @@
             ? ` | Fastest_Lap ${s.bestLapStr || formatSecondsToLapStr(sBestSecDump)}${s.bestLapNum ? ` on Lap ${s.bestLapNum}` : ''}${s.isNewTrackPb ? ' [TRACK PB]' : ''}`
             : '';
         const finishDumpPart = s.finishPos ? ` | Finish_Pos ${s.finishPos}` : '';
+        const wotDumpStr =
+          s.afrWot !== null && s.afrWot !== undefined && Number.isFinite(Number(s.afrWot))
+            ? `${Number(s.afrWot).toFixed(2)} @ ${s.peakRpm || 5900} RPM (#1/#6 ${(Number(s.afrWot) + END_CYL_LEAN_OFFSET).toFixed(2)})`
+            : `— @ ${s.peakRpm || 5900} RPM`;
         lines.push(
-          `  * ${s.sessionName} (${s.timestamp || ''}) [${s.afrStatus}]${sBestDumpPart}${finishDumpPart}: ${getCarbyDisplayName(s.carbyId)} (${formatEmulsionShort(s.emulsionId || 'E5_DME')}) + ${s.manifoldId || 'Macca'} + ${s.exhaustId || 'Macca'} | Main Jet ${formatJetPureMm(s.jetMm)} (${orificeAreaMm2(s.jetMm).toFixed(3)} mm²) | RAD ${Number(s.rad).toFixed(1)}% | SG ${Number(s.fuelSg).toFixed(3)} | Timing ${Number(s.timing).toFixed(1)}° | Fuel ${Number(s.fuelPsi ?? 4.3).toFixed(1)}psi | H2O ${s.waterTempC ?? '—'}°C | WOT AFR ${Number(s.afrWot).toFixed(2)} @ ${s.peakRpm || 5900} RPM (#1/#6 ${(Number(s.afrWot) + END_CYL_LEAN_OFFSET).toFixed(2)})`
+          `  * ${s.sessionName} (${s.timestamp || ''}) [${s.afrStatus}]${sBestDumpPart}${finishDumpPart}: ${getCarbyDisplayName(s.carbyId)} (${formatEmulsionShort(s.emulsionId || 'E5_DME')}) + ${s.manifoldId || 'Macca'} + ${s.exhaustId || 'Macca'} | Main Jet ${formatJetPureMm(s.jetMm)} (${orificeAreaMm2(s.jetMm).toFixed(3)} mm²) | RAD ${Number(s.rad).toFixed(1)}% | SG ${Number(s.fuelSg).toFixed(3)} | Timing ${Number(s.timing).toFixed(1)}° | Fuel ${Number(s.fuelPsi ?? 4.3).toFixed(1)}psi | H2O ${s.waterTempC ?? '—'}°C | WOT AFR ${wotDumpStr}`
         );
         lines.push(
           `    Fuel/Wt: Pour ${s.litresToPourL ?? '—'}L | In ${s.fuelInL ?? '—'}L -> Out ${s.fuelOutL ?? '—'}L | Used ${s.fuelUsedL ?? '—'}L (${s.racedLaps ?? '—'} laps = ${s.measuredBurnLPerLap ?? '—'} L/lap) | Scale/Est Wt: ${s.scaleWeightKg ?? '—'} / ${s.postRaceEstKg ?? '—'} kg`
@@ -24125,23 +24499,23 @@
     const sessionJet = formatJetPureMm(linked.jetMm || b.jetMm);
 
     const refAfr =
-      linked && Number.isFinite(Number(linked.afrWot))
+      linked && linked.afrWot !== null && linked.afrWot !== undefined && linked.afrWot !== '' && Number.isFinite(Number(linked.afrWot)) && Number(linked.afrWot) > 0
         ? Number(linked.afrWot)
         : b.wotAfr !== null && b.wotAfr !== undefined && Number.isFinite(Number(b.wotAfr))
         ? Number(b.wotAfr)
         : 12.75;
 
     const peakRpm =
-      linked && Number.isFinite(Number(linked.peakRpm))
+      linked && linked.peakRpm !== null && linked.peakRpm !== undefined && linked.peakRpm !== '' && Number.isFinite(Number(linked.peakRpm)) && Number(linked.peakRpm) > 0
         ? Math.round(Number(linked.peakRpm))
-        : Number.isFinite(Number(b.peakRpm))
+        : Number.isFinite(Number(b.peakRpm)) && Number(b.peakRpm) > 0
         ? Math.round(Number(b.peakRpm))
         : 5900;
 
     const fuelPsi =
-      linked && Number.isFinite(Number(linked.fuelPsi))
+      linked && linked.fuelPsi !== null && linked.fuelPsi !== undefined && linked.fuelPsi !== '' && Number.isFinite(Number(linked.fuelPsi)) && Number(linked.fuelPsi) > 0
         ? Number(linked.fuelPsi)
-        : Number.isFinite(Number(b.fuelPsi))
+        : Number.isFinite(Number(b.fuelPsi)) && Number(b.fuelPsi) > 0
         ? Number(b.fuelPsi)
         : 4.3;
 
@@ -24348,9 +24722,9 @@
     if (!linked) return;
 
     const fallbackAfr =
-      linked && Number.isFinite(Number(linked.afrWot))
+      linked && linked.afrWot !== null && linked.afrWot !== undefined && linked.afrWot !== '' && Number.isFinite(Number(linked.afrWot)) && Number(linked.afrWot) > 0
         ? Number(linked.afrWot)
-        : state.baseline.wotAfr !== null && Number.isFinite(Number(state.baseline.wotAfr))
+        : state.baseline.wotAfr !== null && state.baseline.wotAfr !== undefined && Number.isFinite(Number(state.baseline.wotAfr))
         ? Number(state.baseline.wotAfr)
         : 12.75;
 
@@ -24381,8 +24755,10 @@
       if (!skipAfr) {
         linked.afrWot = wot;
         linked.afrStatus = 'verified';
+        linked.verified = true;
       } else if (!linked.afrStatus || linked.afrStatus === 'estimated') {
         linked.afrStatus = 'verified';
+        linked.verified = true;
       }
       linked.peakRpm = peakRpm;
       linked.fuelPsi = fuelPsi;
@@ -24489,7 +24865,10 @@
           : '';
     }
     if ($('modalPostRacedLaps')) {
-      $('modalPostRacedLaps').value = String(preLaps);
+      $('modalPostRacedLaps').value =
+        linked.racedLaps !== null && linked.racedLaps !== undefined && Number.isFinite(Number(linked.racedLaps)) && Number(linked.racedLaps) > 0
+          ? String(Math.round(Number(linked.racedLaps)))
+          : '';
     }
     if ($('modalPostScaleKg')) {
       $('modalPostScaleKg').value =
@@ -24824,6 +25203,7 @@
     linked.completed = true;
     linked.postRaceCompleted = true;
     linked.afrStatus = 'verified';
+    linked.verified = true;
 
     const completedSessionName = linked.sessionName || state.baseline.sessionName || 'Session';
     const skipAfr = Boolean(linked.skipPostAfr);
@@ -30971,6 +31351,7 @@
     }
     renderDynoRpmFormInputs();
     syncSessionSelectFromBaseline();
+    syncActiveSessionTuneInputs();
     hydrateFuelAndTyreInputs();
     hydrateCornerWeightInputs();
     hydrateBrakesFleetInputs();
@@ -30978,6 +31359,12 @@
     console.error('[boot:hydrateInputs]', err);
   }
   renderAll();
+  if (didRestoreSandownP1_20261205) {
+    didRestoreSandownP1_20261205 = false;
+    state.migrations = state.migrations && typeof state.migrations === 'object' ? state.migrations : {};
+    state.migrations.restoredSandownP1_20261205 = true;
+    saveState();
+  }
   registerServiceWorker();
 
   // Trigger initial Cloud Sync check on app startup if a Sync Key is configured

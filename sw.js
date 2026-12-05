@@ -1,4 +1,4 @@
-const CACHE_NAME = 'snb-hq202-jetting-v1.0.30';
+const CACHE_NAME = 'snb-hq202-jetting-v1.0.31';
 const OFFLINE_ASSETS = [
   './',
   './index.html',
